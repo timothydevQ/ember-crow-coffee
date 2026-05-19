@@ -18,3 +18,21 @@ provision:          ## WordPress + WooCommerce + coffees + subscriptions + whole
 wp:                 ## make wp ARGS="ember roast-plan"
 	$(DC) run --rm cli wp $(ARGS)
 
+test:
+	vendor/bin/phpunit --testdox
+
+lint:
+	composer lint
+
+phpcs:
+	vendor/bin/phpcs
+
+assets:
+	cd wp-content/themes/ember-elementor && npm ci && npm run build
+
+roast-plan:         ## What to roast on the next roast day
+	$(DC) run --rm cli wp ember roast-plan
+
+renewals:           ## Run due subscription renewals now (normally Action Scheduler does this hourly)
+	$(DC) run --rm cli wp ember renewals run
+
