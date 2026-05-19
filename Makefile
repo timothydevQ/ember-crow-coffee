@@ -36,3 +36,23 @@ roast-plan:         ## What to roast on the next roast day
 renewals:           ## Run due subscription renewals now (normally Action Scheduler does this hourly)
 	$(DC) run --rm cli wp ember renewals run
 
+audit:
+	$(DC) run --rm cli wp ember audit
+
+vps-setup:          ## One-time: harden + provision a fresh GoDaddy VPS (Ubuntu 24.04)
+	scp -r infra/vps $(HOST):/tmp/ember-vps && ssh -t $(HOST) 'sudo bash /tmp/ember-vps/provision.sh'
+
+deploy:             ## Zero-downtime release to the VPS
+	./infra/vps/deploy.sh $(HOST)
+
+rollback:
+	./infra/vps/deploy.sh $(HOST) --rollback
+
+backup:
+	ssh $(HOST) 'sudo -u ember /srv/ember/bin/backup.sh'
+
+cf-plan:
+	cd infra/cloudflare && terraform init -upgrade && terraform plan
+
+cf-apply:
+	cd infra/cloudflare && terraform apply
