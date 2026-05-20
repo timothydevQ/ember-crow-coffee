@@ -22,3 +22,23 @@ x-wp-env: &wp-env
     define('EMBER_CF_API_TOKEN', getenv('CF_API_TOKEN') ?: '');
     define('EMBER_AUTH_LOG', '/var/log/ember/auth.log');
 
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-ember}
+      MARIADB_USER: ${DB_USER:-ember}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-ember}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+    command: ["--innodb-buffer-pool-size=256M", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes: [db_data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+
