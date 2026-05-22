@@ -57,3 +57,30 @@ final class Plugin {
 
 		$subs = new Repository();
 
+		add_action(
+			'wp_enqueue_scripts',
+			static function (): void {
+				if ( is_woocommerce() || is_cart() || is_checkout() || is_account_page() ) {
+					wp_enqueue_style( 'ember', EMBER_URL . 'assets/css/ember.css', array(), EMBER_VERSION );
+				}
+			}
+		);
+
+		// Catalog + roasting.
+		( new CoffeeAdmin() )->register();
+		( new BrewCalculator() )->register();
+		( new RoastHooks( $settings ) )->register();
+		( new RoastPlanner( $settings ) )->register();
+
+		// Subscriptions.
+		( new ProductOption( $settings ) )->register();
+		( new Renewals( $settings, $subs ) )->register();
+		( new MyAccount( $settings, $subs ) )->register();
+		( new LinkController( $settings, $subs ) )->register();
+
+		// Wholesale.
+		( new Accounts() )->register();
+		( new PricingHooks( $settings ) )->register();
+		( new Invoices() )->register();
+		add_filter( 'woocommerce_payment_gateways', static fn( array $g ) => array_merge( $g, array( NetTermsGateway::class ) ) );
+
