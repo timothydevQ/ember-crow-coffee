@@ -19,3 +19,27 @@ use Ember\Core\Roasting\RoastHooks;
 use Ember\Core\Roasting\RoastPlanner;
 use Ember\Core\Security\AuthLog;
 use Ember\Core\Security\Hardening;
+use Ember\Core\Shipping\WeightRateMethod;
+use Ember\Core\Subscriptions\LinkController;
+use Ember\Core\Subscriptions\MyAccount;
+use Ember\Core\Subscriptions\ProductOption;
+use Ember\Core\Subscriptions\Renewals;
+use Ember\Core\Subscriptions\Repository;
+use Ember\Core\Support\Installer;
+use Ember\Core\Support\Settings;
+use Ember\Core\Wholesale\Accounts;
+use Ember\Core\Wholesale\Invoices;
+use Ember\Core\Wholesale\NetTermsGateway;
+use Ember\Core\Wholesale\PricingHooks;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Plugin {
+
+	public static function boot(): void {
+		static $booted = false;
+		if ( $booted ) {
+			return;
+		}
+		$booted = true;
+
