@@ -84,3 +84,22 @@ final class Plugin {
 		( new Invoices() )->register();
 		add_filter( 'woocommerce_payment_gateways', static fn( array $g ) => array_merge( $g, array( NetTermsGateway::class ) ) );
 
+		// Shipping + delivery.
+		add_filter(
+			'woocommerce_shipping_methods',
+			static function ( array $m ): array {
+				$m['ember_weight_rate']    = WeightRateMethod::class;
+				$m['ember_local_delivery'] = LocalDeliveryMethod::class;
+				return $m;
+			}
+		);
+		( new SlotPicker( $settings ) )->register();
+
+		// Ops.
+		( new CloudflarePurge() )->register();
+		( new Analytics() )->register();
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			\WP_CLI::add_command( 'ember', new Commands( $settings, $subs ) );
+		}
+	}
+}
