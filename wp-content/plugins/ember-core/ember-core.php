@@ -20,3 +20,27 @@ define( 'EMBER_FILE', __FILE__ );
 define( 'EMBER_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EMBER_URL', plugin_dir_url( __FILE__ ) );
 
+spl_autoload_register(
+	static function ( string $class ): void {
+		if ( str_starts_with( $class, 'Ember\\Core\\' ) ) {
+			$file = EMBER_DIR . 'src/' . str_replace( '\\', '/', substr( $class, 11 ) ) . '.php';
+			if ( is_readable( $file ) ) {
+				require $file;
+			}
+		}
+	}
+);
+
+add_action(
+	'before_woocommerce_init',
+	static function (): void {
+		if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', __FILE__, false );
+		}
+	}
+);
+
+register_activation_hook( __FILE__, array( \Ember\Core\Support\Installer::class, 'activate' ) );
+register_deactivation_hook( __FILE__, array( \Ember\Core\Support\Installer::class, 'deactivate' ) );
+add_action( 'plugins_loaded', array( \Ember\Core\Plugin::class, 'boot' ), 20 );
