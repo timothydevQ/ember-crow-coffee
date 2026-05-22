@@ -43,3 +43,17 @@ final class Plugin {
 		}
 		$booted = true;
 
+		Installer::maintain();
+		$settings = new Settings();
+
+		( new Hardening() )->register();
+		( new AuthLog() )->register();
+		( new Optimizer() )->register();
+
+		if ( ! class_exists( 'WooCommerce' ) ) {
+			add_action( 'admin_notices', static fn() => print '<div class="notice notice-error"><p>Ember Core needs WooCommerce.</p></div>' );
+			return;
+		}
+
+		$subs = new Repository();
+
