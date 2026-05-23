@@ -68,3 +68,27 @@ final class Settings {
 		return new RoastSchedule( $this->ints( 'roast_days' ), (int) $this->get( 'roast_cutoff_hour' ), array_map( 'strval', (array) $this->get( 'closed_dates' ) ) );
 	}
 
+	public function renewals(): RenewalSchedule {
+		return new RenewalSchedule( $this->roasts(), $this->ints( 'subscription_intervals' ) );
+	}
+
+	public function sub_pricing(): Pricing {
+		return new Pricing( (float) $this->get( 'subscription_discount' ) );
+	}
+
+	public function dunning(): Dunning {
+		return new Dunning( $this->ints( 'dunning_retry_days' ) );
+	}
+
+	public function wholesale(): TierPricing {
+		return new TierPricing( (array) $this->get( 'wholesale_tiers' ), (float) $this->get( 'wholesale_min_lb' ) );
+	}
+
+	public function slots(): SlotPlanner {
+		$slots = array();
+		foreach ( (array) $this->get( 'delivery_slots' ) as $key => $def ) {
+			$slots[ (string) $key ] = array( (string) $def[0], (string) $def[1], (int) $def[2] );
+		}
+		return new SlotPlanner( $this->ints( 'delivery_days' ), $slots, (int) $this->get( 'delivery_lead_hours' ) );
+	}
+}
