@@ -58,3 +58,24 @@ final class RoastPlanner {
 		// Renewals scheduled for this roast that haven't become orders yet.
 		$subs = $wpdb->get_results( $wpdb->prepare( "SELECT product_id, variation_id, qty, grind FROM {$wpdb->prefix}ec_subscriptions WHERE status = 'active' AND next_renewal = %s", $date ), ARRAY_A );
 		foreach ( (array) $subs as $s ) {
+			$p = wc_get_product( (int) ( $s['variation_id'] ?: $s['product_id'] ) );
+			if ( $p ) {
+				$lines[] = array( 'coffee' => wc_get_product( (int) $s['product_id'] )->get_name(), 'bag_oz' => CoffeeAdmin::bag_oz( $p ), 'qty' => (int) $s['qty'], 'grind' => (string) $s['grind'] );
+			}
+		}
+		return $lines;
+	}
+
+	public function render(): void {
+		if ( ! current_user_can( 'edit_shop_orders' ) ) {
+			return;
+		}
+		$next = $this->settings->roasts()->next_roast( $this->settings->now()->modify( '-1 day' ) )->format( 'Y-m-d' );
+		$date = isset( $_GET['date'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $_GET['date'] ) ? sanitize_text_field( wp_unslash( $_GET['date'] ) ) : $next; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$plan = ( new RoastPlan() )->aggregate( $this->lines_for( $date ) );
+
+		echo '<div class="wrap"><h1>' . esc_html__( 'Roast Planner', 'ember-core' ) . '</h1>';
+		echo '<form method="get"><input type="hidden" name="page" value="ember-roast-planner"><input type="date" name="date" value="' . esc_attr( $date ) . '"> ';
+		submit_button( __( 'Show', 'ember-core' ), 'secondary', '', false );
+		echo ' <button type="button" class="button" onclick="window.print()">' . esc_html__( 'Print', 'ember-core' ) . '</button></form>';
+
