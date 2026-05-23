@@ -14,3 +14,27 @@ final class RoastPlan {
 
 	public const GRAMS_PER_OZ = 28.3495;
 
+	/**
+	 * @param float $roast_loss  Fraction of green weight lost in roasting (~15% for medium).
+	 * @param int   $batch_grams Green capacity of one roaster batch.
+	 * @param float $buffer      Extra roasted for café use / cupping / spillage.
+	 */
+	public function __construct(
+		private float $roast_loss = 0.15,
+		private int $batch_grams = 5000,
+		private float $buffer = 0.03
+	) {
+		if ( $roast_loss <= 0 || $roast_loss >= 0.5 || $batch_grams <= 0 ) {
+			throw new \InvalidArgumentException( 'Unrealistic roast parameters.' );
+		}
+	}
+
+	/**
+	 * @param list<array{coffee:string,bag_oz:float,qty:int,grind:string}> $lines
+	 * @return array<string,array{bags:int,roasted_g:int,green_g:int,batches:int,grinds:array<string,int>}>
+	 */
+	public function aggregate( array $lines ): array {
+		$plan = array();
+		foreach ( $lines as $l ) {
+			$c = $l['coffee'];
+			$plan[ $c ] ??= array( 'bags' => 0, 'roasted_g' => 0.0, 'grinds' => array() );
