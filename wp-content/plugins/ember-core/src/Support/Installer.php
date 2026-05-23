@@ -90,3 +90,27 @@ final class Installer {
 		update_option( 'ember_db_version', EMBER_DB_VERSION );
 	}
 
+	/** Called on every boot: upgrades schema and (re)schedules recurring jobs if missing. */
+	public static function maintain(): void {
+		if ( get_option( 'ember_db_version' ) !== EMBER_DB_VERSION ) {
+			self::schema();
+		}
+		if ( ! function_exists( 'as_has_scheduled_action' ) ) {
+			return;
+		}
+		add_action(
+			'init',
+			static function (): void {
+				if ( ! as_has_scheduled_action( self::RENEWAL_HOOK ) ) {
+					as_schedule_recurring_action( time() + 60, HOUR_IN_SECONDS, self::RENEWAL_HOOK, array(), 'ember' );
+				}
+				if ( ! as_has_scheduled_action( self::REMINDER_HOOK ) ) {
+					as_schedule_cron_action( time(), '15 9 * * *', self::REMINDER_HOOK, array(), 'ember' ); // 09:15 daily
+				}
+				if ( ! as_has_scheduled_action( self::INVOICE_HOOK ) ) {
+					as_schedule_cron_action( time(), '30 8 * * 1-5', self::INVOICE_HOOK, array(), 'ember' );
+				}
+			}
+		);
+	}
+}
