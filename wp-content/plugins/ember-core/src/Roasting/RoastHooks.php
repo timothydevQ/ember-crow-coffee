@@ -44,3 +44,31 @@ final class RoastHooks {
 			'<p class="ec-roast-note" data-ec-roast="%1$s" data-ec-cutoff="%2$d"><strong>%3$s</strong> %4$s</p>',
 			esc_attr( $roast->format( 'Y-m-d' ) ),
 			(int) $cut->getTimestamp(),
+			esc_html__( 'Roasted to order.', 'ember-core' ),
+			/* translators: %s: roast date */
+			esc_html( sprintf( __( 'Order now and it\'s roasted %s, shipped the same afternoon.', 'ember-core' ), wp_date( 'l, M j', $roast->getTimestamp() ) ) )
+		);
+		$profile = CoffeeAdmin::profile( $product );
+		$method  = $profile ? $profile->suggested_methods()[0] : 'pour_over';
+		printf(
+			'<p class="ec-servings">%s</p>',
+			/* translators: 1: servings 2: method */
+			esc_html( sprintf( __( 'A 12 oz bag makes about %1$d cups as %2$s.', 'ember-core' ), BrewRatio::servings_per_bag( 12, $method ), strtolower( BrewRatio::METHODS[ $method ][0] ) ) )
+		);
+	}
+
+	public function stamp( \WC_Order $order ): void {
+		$order->update_meta_data( self::META, $this->settings->roasts()->next_roast( $this->settings->now() )->format( 'Y-m-d' ) );
+	}
+
+	/** @param \WC_Order $order */
+	public function email_note( $order, bool $sent_to_admin, bool $plain ): void {
+		$date = $order instanceof \WC_Order ? (string) $order->get_meta( self::META ) : '';
+		if ( ! $date ) {
+			return;
+		}
+		/* translators: %s: date */
+		$text = sprintf( __( 'Your coffee will be roasted on %s and shipped the same day.', 'ember-core' ), wp_date( 'l, F j', strtotime( $date ) ) );
+		echo $plain ? esc_html( $text ) . "\n\n" : '<p><strong>☕ ' . esc_html( $text ) . '</strong></p>';
+	}
+
