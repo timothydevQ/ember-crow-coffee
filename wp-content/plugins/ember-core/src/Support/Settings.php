@@ -42,3 +42,29 @@ final class Settings {
 		);
 	}
 
+	/** @return array<string,mixed> */
+	public function all(): array {
+		if ( null === $this->cache ) {
+			$stored      = get_option( self::OPTION, array() );
+			$this->cache = array_merge( self::defaults(), is_array( $stored ) ? $stored : array() );
+		}
+		return $this->cache;
+	}
+
+	public function get( string $key ): mixed {
+		return $this->all()[ $key ] ?? null;
+	}
+
+	/** @return list<int> */
+	public function ints( string $key ): array {
+		return array_values( array_map( 'intval', (array) $this->get( $key ) ) );
+	}
+
+	public function now(): \DateTimeImmutable {
+		return new \DateTimeImmutable( 'now', wp_timezone() );
+	}
+
+	public function roasts(): RoastSchedule {
+		return new RoastSchedule( $this->ints( 'roast_days' ), (int) $this->get( 'roast_cutoff_hour' ), array_map( 'strval', (array) $this->get( 'closed_dates' ) ) );
+	}
+
