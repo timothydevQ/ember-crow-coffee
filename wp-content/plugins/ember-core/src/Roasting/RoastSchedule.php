@@ -33,3 +33,33 @@ final class RoastSchedule {
 		return in_array( (int) $d->format( 'N' ), $this->roast_days, true ) && ! in_array( $d->format( 'Y-m-d' ), $this->closed, true );
 	}
 
+	/** The roast an order placed at $now will be part of. */
+	public function next_roast( \DateTimeImmutable $now ): \DateTimeImmutable {
+		// Earliest roast is tomorrow if we're before tonight's cutoff, otherwise the day after.
+		$day = $now->setTime( 0, 0 )->modify( (int) $now->format( 'G' ) < $this->cutoff_hour ? '+1 day' : '+2 days' );
+		for ( $i = 0; $i < 30; $i++ ) {
+			if ( $this->is_roast_day( $day ) ) {
+				return $day;
+			}
+			$day = $day->modify( '+1 day' );
+		}
+		throw new \RuntimeException( 'No roast day in the next 30 days — check roast_days / closed dates.' );
+	}
+
+	/** Absolute deadline to make the next roast (for a countdown). */
+	public function cutoff_for( \DateTimeImmutable $roast_day ): \DateTimeImmutable {
+		return $roast_day->modify( '-1 day' )->setTime( $this->cutoff_hour, 0 );
+	}
+
+	/** First roast on or after a given date (used to align subscription renewals). */
+	public function roast_on_or_after( \DateTimeImmutable $date ): \DateTimeImmutable {
+		$day = $date->setTime( 0, 0 );
+		for ( $i = 0; $i < 30; $i++ ) {
+			if ( $this->is_roast_day( $day ) ) {
+				return $day;
+			}
+			$day = $day->modify( '+1 day' );
+		}
+		throw new \RuntimeException( 'No roast day in the next 30 days.' );
+	}
+
