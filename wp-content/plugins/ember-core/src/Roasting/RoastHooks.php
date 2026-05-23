@@ -72,3 +72,22 @@ final class RoastHooks {
 		echo $plain ? esc_html( $text ) . "\n\n" : '<p><strong>☕ ' . esc_html( $text ) . '</strong></p>';
 	}
 
+	public function account_note( \WC_Order $order ): void {
+		$date = (string) $order->get_meta( self::META );
+		if ( $date ) {
+			$f = RoastSchedule::freshness( new \DateTimeImmutable( $date, wp_timezone() ), $this->settings->now() );
+			echo '<p class="ec-freshness ec-freshness--' . esc_attr( $f['stage'] ) . '">' . esc_html( sprintf( /* translators: 1: date 2: label */ __( 'Roasted %1$s — %2$s', 'ember-core' ), wp_date( 'M j', strtotime( $date ) ), $f['label'] ) ) . '</p>';
+		}
+	}
+
+	public function column( array $cols ): array {
+		return array_slice( $cols, 0, 3, true ) + array( 'ec_roast' => __( 'Roast', 'ember-core' ) ) + $cols;
+	}
+
+	/** @param \WC_Order $order */
+	public function column_value( string $col, $order ): void {
+		if ( 'ec_roast' === $col && $order instanceof \WC_Order ) {
+			echo esc_html( (string) $order->get_meta( self::META ) ?: '—' );
+		}
+	}
+}
