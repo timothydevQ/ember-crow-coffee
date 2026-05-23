@@ -68,3 +68,25 @@ final class Installer {
 			CREATE TABLE {$wpdb->prefix}ec_sub_events (
 				id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 				subscription_id BIGINT UNSIGNED NOT NULL,
+				event VARCHAR(30) NOT NULL,
+				order_id BIGINT UNSIGNED NULL,
+				detail VARCHAR(255) NULL,
+				actor VARCHAR(30) NOT NULL DEFAULT 'system',
+				created_at DATETIME NOT NULL,
+				PRIMARY KEY  (id),
+				KEY sub (subscription_id)
+			) $c;
+			CREATE TABLE {$wpdb->prefix}ec_delivery_slots (
+				id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+				order_id BIGINT UNSIGNED NOT NULL,
+				delivery_date DATE NOT NULL,
+				slot VARCHAR(30) NOT NULL,
+				created_at DATETIME NOT NULL,
+				PRIMARY KEY  (id),
+				UNIQUE KEY order_id (order_id),
+				KEY date_slot (delivery_date, slot)
+			) $c;"
+		);
+		update_option( 'ember_db_version', EMBER_DB_VERSION );
+	}
+
