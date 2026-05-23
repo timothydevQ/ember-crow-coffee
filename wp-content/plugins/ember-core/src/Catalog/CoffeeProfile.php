@@ -46,3 +46,28 @@ final class CoffeeProfile {
 		}
 	}
 
+	public function roast_label(): string {
+		return self::ROAST_LABELS[ $this->roast ];
+	}
+
+	/** Brew methods that flatter this roast level, best first. */
+	public function suggested_methods(): array {
+		return match ( true ) {
+			$this->roast <= 2 => array( 'pour_over', 'aeropress', 'drip' ),
+			3 === $this->roast => array( 'drip', 'pour_over', 'french_press' ),
+			default            => array( 'espresso', 'french_press', 'moka' ),
+		};
+	}
+
+	/** @return array<string,mixed> */
+	public function to_array(): array {
+		return array(
+			'origin'     => $this->origin,
+			'region'     => $this->region,
+			'process'    => $this->process,
+			'roast'      => $this->roast,
+			'altitude_m' => $this->altitude_m,
+			'notes'      => $this->notes,
+		);
+	}
+}
