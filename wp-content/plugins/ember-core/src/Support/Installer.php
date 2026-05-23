@@ -38,3 +38,33 @@ final class Installer {
 		}
 	}
 
+	public static function schema(): void {
+		global $wpdb;
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		$c = $wpdb->get_charset_collate();
+		dbDelta(
+			"CREATE TABLE {$wpdb->prefix}ec_subscriptions (
+				id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+				customer_id BIGINT UNSIGNED NOT NULL,
+				product_id BIGINT UNSIGNED NOT NULL,
+				variation_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+				qty SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+				grind VARCHAR(40) NOT NULL DEFAULT 'Whole bean',
+				interval_weeks TINYINT UNSIGNED NOT NULL,
+				status VARCHAR(20) NOT NULL DEFAULT 'active',
+				next_renewal DATE NOT NULL,
+				parent_order_id BIGINT UNSIGNED NOT NULL,
+				payment_method VARCHAR(60) NOT NULL DEFAULT '',
+				failures TINYINT UNSIGNED NOT NULL DEFAULT 0,
+				first_failure_at DATETIME NULL,
+				retry_at DATETIME NULL,
+				link_version SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+				created_at DATETIME NOT NULL,
+				updated_at DATETIME NOT NULL,
+				PRIMARY KEY  (id),
+				KEY due (status, next_renewal),
+				KEY customer (customer_id)
+			) $c;
+			CREATE TABLE {$wpdb->prefix}ec_sub_events (
+				id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+				subscription_id BIGINT UNSIGNED NOT NULL,
