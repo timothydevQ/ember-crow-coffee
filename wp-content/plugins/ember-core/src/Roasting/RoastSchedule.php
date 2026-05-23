@@ -63,3 +63,17 @@ final class RoastSchedule {
 		throw new \RuntimeException( 'No roast day in the next 30 days.' );
 	}
 
+	/**
+	 * @return array{days:int,stage:string,label:string}
+	 */
+	public static function freshness( \DateTimeImmutable $roasted_on, \DateTimeImmutable $today ): array {
+		$days = (int) $roasted_on->setTime( 0, 0 )->diff( $today->setTime( 0, 0 ) )->format( '%r%a' );
+		return match ( true ) {
+			$days < 0   => array( 'days' => $days, 'stage' => 'scheduled', 'label' => 'Roasting soon' ),
+			$days <= 3  => array( 'days' => $days, 'stage' => 'resting', 'label' => 'Resting — great for filter now, best for espresso after day 5' ),
+			$days <= 21 => array( 'days' => $days, 'stage' => 'peak', 'label' => 'At its peak' ),
+			$days <= 35 => array( 'days' => $days, 'stage' => 'good', 'label' => 'Still lovely — brew it up' ),
+			default     => array( 'days' => $days, 'stage' => 'past', 'label' => 'Past peak' ),
+		};
+	}
+}
