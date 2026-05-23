@@ -58,3 +58,32 @@ final class RoastingTest extends TestCase {
 		$this->assertSame( 13, RoastSchedule::freshness( $roast, self::at( '2026-12-20' ) )['days'] );
 	}
 
+	public function test_roast_plan_aggregates_grams_green_and_batches(): void {
+		$plan = ( new RoastPlan( 0.15, 5000, 0.0 ) )->aggregate(
+			array(
+				array( 'coffee' => 'Colombia Huila', 'bag_oz' => 12, 'qty' => 10, 'grind' => 'Whole bean' ),
+				array( 'coffee' => 'Colombia Huila', 'bag_oz' => 32, 'qty' => 2, 'grind' => 'Drip' ),
+				array( 'coffee' => 'Crow\'s Nest Espresso', 'bag_oz' => 80, 'qty' => 4, 'grind' => '' ),
+			)
+		);
+		$col = $plan['Colombia Huila'];
+		$this->assertSame( 12, $col['bags'] );
+		// (10×12 + 2×32) oz = 184 oz = 5216.3 g roasted → /0.85 = 6136.8 g green → 2 batches
+		$this->assertSame( 5217, $col['roasted_g'] );
+		$this->assertSame( 6137, $col['green_g'] );
+		$this->assertSame( 2, $col['batches'] );
+		$this->assertSame( array( 'Whole bean' => 10, 'Drip' => 2 ), $col['grinds'] );
+		$this->assertSame( array( 'Whole bean' => 4 ), $plan['Crow\'s Nest Espresso']['grinds'] );
+		$this->assertSame( array( 'Colombia Huila', 'Crow\'s Nest Espresso' ), array_keys( $plan ) );
+	}
+
+	public function test_roast_plan_buffer(): void {
+		$plan = ( new RoastPlan( 0.15, 5000, 0.10 ) )->aggregate( array( array( 'coffee' => 'X', 'bag_oz' => 16, 'qty' => 1, 'grind' => '' ) ) );
+		$this->assertSame( (int) ceil( 16 * RoastPlan::GRAMS_PER_OZ * 1.10 ), $plan['X']['roasted_g'] );
+	}
+
+	public function test_roast_plan_rejects_nonsense(): void {
+		$this->expectException( \InvalidArgumentException::class );
+		new RoastPlan( 0.9 );
+	}
+}
