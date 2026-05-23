@@ -28,3 +28,21 @@ final class CoffeeProfile {
 		}
 	}
 
+	public static function from_array( mixed $d ): ?self {
+		if ( ! is_array( $d ) ) {
+			return null;
+		}
+		try {
+			return new self(
+				(string) ( $d['origin'] ?? '' ),
+				(string) ( $d['region'] ?? '' ),
+				(string) ( $d['process'] ?? '' ),
+				(int) ( $d['roast'] ?? 0 ),
+				(int) ( $d['altitude_m'] ?? 0 ),
+				array_values( array_filter( array_map( 'strval', (array) ( $d['notes'] ?? array() ) ), 'strlen' ) )
+			);
+		} catch ( \InvalidArgumentException ) {
+			return null;
+		}
+	}
+
