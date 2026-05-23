@@ -38,3 +38,23 @@ final class RoastPlanner {
 				'status'     => array( 'processing', 'on-hold' ),
 				'limit'      => -1,
 				'meta_key'   => RoastHooks::META, // phpcs:ignore WordPress.DB.SlowDBQuery
+				'meta_value' => $date,            // phpcs:ignore WordPress.DB.SlowDBQuery
+			)
+		);
+		foreach ( $orders as $order ) {
+			foreach ( $order->get_items() as $item ) {
+				/** @var \WC_Order_Item_Product $item */
+				$p = $item->get_product();
+				if ( $p && CoffeeAdmin::is_coffee( $p ) ) {
+					$lines[] = array(
+						'coffee' => wc_get_product( $p->get_parent_id() ?: $p->get_id() )->get_name(),
+						'bag_oz' => CoffeeAdmin::bag_oz( $p ),
+						'qty'    => (int) $item->get_quantity(),
+						'grind'  => (string) ( $item->get_meta( 'grind' ) ?: $item->get_meta( 'pa_grind' ) ?: 'Whole bean' ),
+					);
+				}
+			}
+		}
+		// Renewals scheduled for this roast that haven't become orders yet.
+		$subs = $wpdb->get_results( $wpdb->prepare( "SELECT product_id, variation_id, qty, grind FROM {$wpdb->prefix}ec_subscriptions WHERE status = 'active' AND next_renewal = %s", $date ), ARRAY_A );
+		foreach ( (array) $subs as $s ) {
