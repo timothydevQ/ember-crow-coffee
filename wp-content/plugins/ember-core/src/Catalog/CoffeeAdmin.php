@@ -36,3 +36,24 @@ final class CoffeeAdmin {
 		return (float) wc_get_weight( (float) $p->get_weight(), 'oz' );
 	}
 
+	public function tab( array $tabs ): array {
+		$tabs['ec_coffee'] = array( 'label' => __( 'Coffee', 'ember-core' ), 'target' => 'ec_coffee_panel', 'class' => array(), 'priority' => 62 );
+		return $tabs;
+	}
+
+	public function panel(): void {
+		global $post;
+		$d = get_post_meta( $post->ID, self::META, true );
+		$d = is_array( $d ) ? $d : array();
+		echo '<div id="ec_coffee_panel" class="panel woocommerce_options_panel"><div class="options_group">';
+		wp_nonce_field( 'ec_coffee', 'ec_coffee_nonce' );
+		woocommerce_wp_text_input( array( 'id' => 'ec_origin', 'label' => __( 'Origin', 'ember-core' ), 'value' => $d['origin'] ?? '' ) );
+		woocommerce_wp_text_input( array( 'id' => 'ec_region', 'label' => __( 'Region / farm', 'ember-core' ), 'value' => $d['region'] ?? '' ) );
+		woocommerce_wp_select( array( 'id' => 'ec_process', 'label' => __( 'Process', 'ember-core' ), 'value' => $d['process'] ?? 'washed', 'options' => array_combine( $p = array( 'washed', 'natural', 'honey', 'wet-hulled', 'anaerobic', 'swiss water decaf', 'natural/washed' ), array_map( 'ucfirst', $p ) ) ) );
+		woocommerce_wp_select( array( 'id' => 'ec_roast', 'label' => __( 'Roast level', 'ember-core' ), 'value' => (string) ( $d['roast'] ?? 3 ), 'options' => array_map( 'strval', CoffeeProfile::ROAST_LABELS ) ) );
+		woocommerce_wp_text_input( array( 'id' => 'ec_altitude', 'label' => __( 'Altitude (m)', 'ember-core' ), 'type' => 'number', 'value' => (string) ( $d['altitude_m'] ?? '' ) ) );
+		woocommerce_wp_text_input( array( 'id' => 'ec_notes', 'label' => __( 'Tasting notes', 'ember-core' ), 'value' => implode( ', ', (array) ( $d['notes'] ?? array() ) ), 'placeholder' => 'caramel, red apple, cocoa', 'desc_tip' => true, 'description' => __( 'Up to 5, comma-separated.', 'ember-core' ) ) );
+		woocommerce_wp_checkbox( array( 'id' => 'ec_subscribable', 'label' => __( 'Offer Subscribe & Save', 'ember-core' ), 'value' => get_post_meta( $post->ID, '_ec_subscribable', true ) ?: 'no' ) );
+		echo '</div></div>';
+	}
+
