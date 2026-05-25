@@ -27,3 +27,25 @@ final class BrewRatio {
 		return self::METHODS[ $m ];
 	}
 
+	public static function water_for( float $coffee_g, string $method ): int {
+		return (int) round( $coffee_g * self::method( $method )[1] );
+	}
+
+	public static function coffee_for( float $water_g, string $method ): float {
+		return round( $water_g / self::method( $method )[1], 1 );
+	}
+
+	/** Servings from a bag, rounded down — never over-promise. */
+	public static function servings_per_bag( float $bag_oz, string $method ): int {
+		return (int) floor( $bag_oz * 28.3495 / self::method( $method )[2] );
+	}
+
+	/** @return array<string,array{label:string,ratio:float,dose:int}> For the JS calculator. */
+	public static function to_json_config(): array {
+		$out = array();
+		foreach ( self::METHODS as $k => [ $label, $ratio, $dose ] ) {
+			$out[ $k ] = array( 'label' => $label, 'ratio' => $ratio, 'dose' => $dose );
+		}
+		return $out;
+	}
+}
