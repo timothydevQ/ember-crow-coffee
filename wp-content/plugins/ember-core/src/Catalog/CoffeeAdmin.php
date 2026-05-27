@@ -57,3 +57,23 @@ final class CoffeeAdmin {
 		echo '</div></div>';
 	}
 
+	public function save( \WC_Product $product ): void {
+		if ( ! isset( $_POST['ec_coffee_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['ec_coffee_nonce'] ) ), 'ec_coffee' ) ) {
+			return;
+		}
+		$profile = CoffeeProfile::from_array(
+			array(
+				'origin'     => sanitize_text_field( wp_unslash( $_POST['ec_origin'] ?? '' ) ),
+				'region'     => sanitize_text_field( wp_unslash( $_POST['ec_region'] ?? '' ) ),
+				'process'    => sanitize_text_field( wp_unslash( $_POST['ec_process'] ?? '' ) ),
+				'roast'      => absint( $_POST['ec_roast'] ?? 3 ),
+				'altitude_m' => absint( $_POST['ec_altitude'] ?? 0 ),
+				'notes'      => array_slice( array_map( 'trim', explode( ',', sanitize_text_field( wp_unslash( $_POST['ec_notes'] ?? '' ) ) ) ), 0, 5 ),
+			)
+		);
+		if ( $profile ) {
+			$product->update_meta_data( self::META, $profile->to_array() );
+		}
+		$product->update_meta_data( '_ec_subscribable', isset( $_POST['ec_subscribable'] ) ? 'yes' : 'no' );
+	}
+}
