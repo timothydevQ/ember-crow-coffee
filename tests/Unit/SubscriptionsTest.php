@@ -99,3 +99,22 @@ final class SubscriptionsTest extends TestCase {
 		$this->assertNull( $l->verify( $payload, 1000 ) );
 	}
 
+	public function test_peek_reads_id_but_is_not_trusted(): void {
+		$l     = new SignedLink( str_repeat( 'k', 32 ) );
+		$token = $l->make( 42, 'pause4', 2000, 3 );
+		$this->assertSame( 42, SignedLink::peek_subscription( $token ) );
+		$this->assertNull( SignedLink::peek_subscription( 'not-a-token' ) );
+		$this->assertNull( $l->verify( $token, 1000, 1 ) ); // peeked id alone is useless without the right version
+		$this->assertNotNull( $l->verify( $token, 1000, 3 ) );
+	}
+
+	public function test_signed_link_rejects_unknown_actions_and_short_secrets(): void {
+		$this->expectException( \InvalidArgumentException::class );
+		( new SignedLink( str_repeat( 'k', 32 ) ) )->make( 1, 'cancel', 2000 ); // cancel needs a login, never a link
+	}
+
+	public function test_short_secret_rejected(): void {
+		$this->expectException( \InvalidArgumentException::class );
+		new SignedLink( 'short' );
+	}
+}
