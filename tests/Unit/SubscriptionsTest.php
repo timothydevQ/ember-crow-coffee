@@ -44,3 +44,32 @@ final class SubscriptionsTest extends TestCase {
 		$this->schedule()->pause( self::at( '2026-12-10' ), self::at( '2026-12-07' ), 20 );
 	}
 
+	public function test_reminder_due_exactly_n_days_before(): void {
+		$s = $this->schedule();
+		$this->assertTrue( $s->reminder_due( self::at( '2026-12-10' ), self::at( '2026-12-07 15:00' ), 3 ) );
+		$this->assertFalse( $s->reminder_due( self::at( '2026-12-10' ), self::at( '2026-12-08' ), 3 ) );
+	}
+
+	public function test_dunning_retries_then_cancels(): void {
+		$d     = new Dunning( array( 7, 1, 3 ) ); // unsorted input
+		$first = self::at( '2026-12-10 06:00' );
+		$r1    = $d->next( 1, $first );
+		$this->assertSame( 'retry', $r1['action'] );
+		$this->assertSame( '2026-12-11', $r1['retry_at']->format( 'Y-m-d' ) );
+		$this->assertSame( 3, $r1['attempts_left'] );
+		$this->assertSame( '2026-12-17', $d->next( 3, $first )['retry_at']->format( 'Y-m-d' ) );
+		$this->assertSame( 'cancel', $d->next( 4, $first )['action'] );
+	}
+
+	public function test_dunning_requires_a_failure(): void {
+		$this->expectException( \InvalidArgumentException::class );
+		( new Dunning() )->next( 0, self::at( 'now' ) );
+	}
+
+	public function test_pricing(): void {
+		$p = new Pricing( 10 );
+		$this->assertSame( 17.1, $p->price( 19.0 ) );
+		// every 2 weeks: 26 orders × ($1.90 saved + $5.95 shipping)
+		$this->assertEqualsWithDelta( 204.1, $p->yearly_saving( 19.0, 2, 5.95 ), 0.001 );
+	}
+
