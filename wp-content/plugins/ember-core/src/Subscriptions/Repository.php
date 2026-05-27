@@ -79,3 +79,21 @@ final class Repository {
 		return 1 === (int) $wpdb->update( $this->t(), $changes, $where );
 	}
 
+	public function log( int $id, string $event, ?int $order_id = null, string $detail = '', string $actor = 'system' ): void {
+		global $wpdb;
+		$wpdb->insert(
+			$wpdb->prefix . 'ec_sub_events',
+			array( 'subscription_id' => $id, 'event' => $event, 'order_id' => $order_id, 'detail' => mb_substr( $detail, 0, 255 ), 'actor' => $actor, 'created_at' => current_time( 'mysql', true ) )
+		);
+	}
+
+	/** @return array<string,int> status => count, for the audit + dashboard. */
+	public function counts(): array {
+		global $wpdb;
+		$out = array_fill_keys( self::STATUSES, 0 );
+		foreach ( (array) $wpdb->get_results( "SELECT status, COUNT(*) n FROM {$this->t()} GROUP BY status", ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$out[ $r['status'] ] = (int) $r['n'];
+		}
+		return $out;
+	}
+}
