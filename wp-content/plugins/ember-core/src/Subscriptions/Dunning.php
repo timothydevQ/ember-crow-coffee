@@ -17,3 +17,23 @@ final class Dunning {
 		sort( $this->retry_days );
 	}
 
+	/**
+	 * @param int                $failures      Failures so far (≥ 1 when called after a failure).
+	 * @param \DateTimeImmutable $first_failure When the first attempt failed.
+	 * @return array{action:string,retry_at:?\DateTimeImmutable,attempts_left:int}
+	 */
+	public function next( int $failures, \DateTimeImmutable $first_failure ): array {
+		$idx = $failures - 1;
+		if ( $failures < 1 ) {
+			throw new \InvalidArgumentException( 'Call only after at least one failure.' );
+		}
+		if ( ! isset( $this->retry_days[ $idx ] ) ) {
+			return array( 'action' => 'cancel', 'retry_at' => null, 'attempts_left' => 0 );
+		}
+		return array(
+			'action'        => 'retry',
+			'retry_at'      => $first_failure->modify( '+' . $this->retry_days[ $idx ] . ' days' ),
+			'attempts_left' => count( $this->retry_days ) - $idx,
+		);
+	}
+}
