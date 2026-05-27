@@ -73,3 +73,29 @@ final class SubscriptionsTest extends TestCase {
 		$this->assertEqualsWithDelta( 204.1, $p->yearly_saving( 19.0, 2, 5.95 ), 0.001 );
 	}
 
+	public function test_pricing_bounds(): void {
+		$this->expectException( \InvalidArgumentException::class );
+		new Pricing( 75 );
+	}
+
+	/* ---- Signed links ---- */
+
+	public function test_signed_link_round_trip(): void {
+		$l     = new SignedLink( str_repeat( 'k', 32 ) );
+		$token = $l->make( 42, 'skip', 2000 );
+		$this->assertSame( array( 's' => 42, 'a' => 'skip', 'e' => 2000, 'v' => 1 ), $l->verify( $token, 1000 ) );
+	}
+
+	public function test_signed_link_rejects_tampering_expiry_wrong_key_and_revocation(): void {
+		$l     = new SignedLink( str_repeat( 'k', 32 ) );
+		$token = $l->make( 42, 'skip', 2000 );
+		[ $payload, $sig ] = explode( '.', $token );
+		$forged = rtrim( strtr( base64_encode( json_encode( array( 's' => 43, 'a' => 'skip', 'e' => 2000, 'v' => 1 ) ) ), '+/', '-_' ), '=' );
+		$this->assertNull( $l->verify( $forged . '.' . $sig, 1000 ) );                     // other subscription
+		$this->assertNull( $l->verify( $token, 2001 ) );                                     // expired
+		$this->assertNull( ( new SignedLink( str_repeat( 'x', 32 ) ) )->verify( $token, 1000 ) ); // other key
+		$this->assertNull( $l->verify( $token, 1000, 2 ) );                                  // revoked by version bump
+		$this->assertNull( $l->verify( 'garbage', 1000 ) );
+		$this->assertNull( $l->verify( $payload, 1000 ) );
+	}
+
