@@ -93,3 +93,20 @@ final class MyAccount {
 		exit;
 	}
 
+	public function render(): void {
+		$subs = $this->repo->for_customer( get_current_user_id() );
+		if ( ! $subs ) {
+			echo '<p>' . esc_html__( 'No coffee subscriptions yet. Look for "Subscribe & save" on any coffee.', 'ember-core' ) . '</p>';
+			return;
+		}
+		foreach ( $subs as $sub ) {
+			$product = wc_get_product( (int) ( $sub['variation_id'] ?: $sub['product_id'] ) );
+			include EMBER_DIR . 'templates/myaccount-subscription.php';
+		}
+	}
+
+	/** @return list<string> */
+	public static function grinds(): array {
+		return self::GRINDS;
+	}
+}
