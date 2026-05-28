@@ -36,3 +36,32 @@ final class ProductOption {
 		return false;
 	}
 
+	public function field(): void {
+		global $product;
+		if ( ! $product instanceof \WC_Product || ! CoffeeAdmin::is_subscribable( $product ) || current_user_can( 'ec_wholesale' ) ) {
+			return;
+		}
+		$pct       = (float) $this->settings->get( 'subscription_discount' );
+		$intervals = $this->settings->ints( 'subscription_intervals' );
+		$retail    = (float) wc_get_price_to_display( $product );
+		$saving    = $this->settings->sub_pricing()->yearly_saving( $retail, 2, 5.95 );
+		wp_enqueue_script( 'ember-subscribe', EMBER_URL . 'assets/js/subscribe.js', array(), EMBER_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		?>
+		<fieldset class="ec-purchase" data-ec-purchase>
+			<legend class="screen-reader-text"><?php esc_html_e( 'Purchase option', 'ember-core' ); ?></legend>
+			<label class="ec-purchase__opt">
+				<input type="radio" name="ec_purchase" value="once" checked>
+				<span><?php esc_html_e( 'One-time purchase', 'ember-core' ); ?></span>
+			</label>
+			<label class="ec-purchase__opt ec-purchase__opt--sub">
+				<input type="radio" name="ec_purchase" value="sub">
+				<span>
+					<?php /* translators: %s: percent */ echo esc_html( sprintf( __( 'Subscribe & save %s%%', 'ember-core' ), wc_format_localized_decimal( $pct ) ) ); ?>
+					<small><?php esc_html_e( 'Free shipping · roasted fresh for every delivery · skip, pause or cancel anytime', 'ember-core' ); ?></small>
+				</span>
+			</label>
+			<div class="ec-purchase__interval" hidden>
+				<label for="ec_interval"><?php esc_html_e( 'Deliver every', 'ember-core' ); ?></label>
+				<select id="ec_interval" name="ec_interval">
+					<?php foreach ( $intervals as $w ) : ?>
+						<option value="<?php echo esc_attr( (string) $w ); ?>" <?php selected( 2, $w ); ?>><?php echo esc_html( sprintf( /* translators: %d: weeks */ _n( '%d week', '%d weeks', $w, 'ember-core' ), $w ) ); ?></option>
