@@ -65,3 +65,27 @@ final class ProductOption {
 				<select id="ec_interval" name="ec_interval">
 					<?php foreach ( $intervals as $w ) : ?>
 						<option value="<?php echo esc_attr( (string) $w ); ?>" <?php selected( 2, $w ); ?>><?php echo esc_html( sprintf( /* translators: %d: weeks */ _n( '%d week', '%d weeks', $w, 'ember-core' ), $w ) ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<?php if ( $saving > 0 ) : ?>
+					<p class="ec-purchase__saving"><?php echo esc_html( sprintf( /* translators: %s: amount */ __( 'Every 2 weeks saves about %s a year (incl. shipping).', 'ember-core' ), wp_strip_all_tags( wc_price( $saving, array( 'decimals' => 0 ) ) ) ) ); ?></p>
+				<?php endif; ?>
+			</div>
+		</fieldset>
+		<?php
+	}
+
+	/** @param array<string,mixed> $data */
+	public function cart_data( array $data, int $product_id ): array {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- add-to-cart form; values are whitelisted.
+		if ( 'sub' !== ( $_POST['ec_purchase'] ?? '' ) ) {
+			return $data;
+		}
+		$weeks = absint( $_POST['ec_interval'] ?? 0 );
+		// phpcs:enable
+		if ( in_array( $weeks, $this->settings->ints( 'subscription_intervals' ), true ) && CoffeeAdmin::is_subscribable( wc_get_product( $product_id ) ) ) {
+			$data['ec_sub'] = array( 'weeks' => $weeks );
+		}
+		return $data;
+	}
+
