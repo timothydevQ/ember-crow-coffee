@@ -22,3 +22,29 @@ use Ember\Core\Security\SignedLink;
 use Ember\Core\Support\Installer;
 use Ember\Core\Support\Settings;
 
+defined( 'ABSPATH' ) || exit;
+
+final class Renewals {
+
+	public function __construct( private Settings $settings, private Repository $repo ) {}
+
+	public function register(): void {
+		add_action( Installer::RENEWAL_HOOK, array( $this, 'run' ) );
+		add_action( Installer::REMINDER_HOOK, array( $this, 'send_reminders' ) );
+		add_action( 'woocommerce_order_status_processing', array( $this, 'on_paid' ) );
+		add_action( 'woocommerce_order_status_completed', array( $this, 'on_paid' ) );
+	}
+
+	/** @return array{renewed:int,pending:int,failed:int} */
+	public function run(): array {
+		$now   = $this->settings->now();
+		$stats = array( 'renewed' => 0, 'pending' => 0, 'failed' => 0 );
+		// Gateways load lazily; in a cron/CLI context make sure their renewal hooks are registered.
+		WC()->payment_gateways();
+		foreach ( $this->repo->due( $now->format( 'Y-m-d' ), gmdate( 'Y-m-d H:i:s' ) ) as $sub ) {
+			$result = $this->renew( $sub, $now );
+			++$stats[ $result ];
+		}
+		return $stats;
+	}
+
