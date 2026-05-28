@@ -133,3 +133,25 @@ final class ProductOption {
 		$repo  = new Repository();
 		foreach ( $order->get_items() as $item ) {
 			/** @var \WC_Order_Item_Product $item */
+			$weeks = (int) $item->get_meta( '_ec_sub_weeks' );
+			if ( ! $weeks || $item->get_meta( '_ec_sub_id' ) ) {
+				continue;
+			}
+			$id = $repo->create(
+				array(
+					'customer_id'     => $order->get_customer_id(),
+					'product_id'      => $item->get_product_id(),
+					'variation_id'    => $item->get_variation_id(),
+					'qty'             => $item->get_quantity(),
+					'grind'           => (string) ( $item->get_meta( 'grind' ) ?: 'Whole bean' ),
+					'interval_weeks'  => $weeks,
+					'next_renewal'    => $this->settings->renewals()->first_renewal( $roast, $weeks )->format( 'Y-m-d' ),
+					'parent_order_id' => $order->get_id(),
+					'payment_method'  => $order->get_payment_method(),
+				)
+			);
+			$item->update_meta_data( '_ec_sub_id', $id );
+			$item->save();
+		}
+	}
+}
