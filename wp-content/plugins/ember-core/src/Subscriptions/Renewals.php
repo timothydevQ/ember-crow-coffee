@@ -66,3 +66,24 @@ final class Renewals {
 			return 'pending';
 		}
 
+		$order = wc_create_order( array( 'customer_id' => (int) $sub['customer_id'], 'created_via' => 'ember_renewal' ) );
+		$order->add_product( $product, (int) $sub['qty'], array( 'subtotal' => $this->settings->sub_pricing()->price( (float) $product->get_price() ) * (int) $sub['qty'], 'total' => $this->settings->sub_pricing()->price( (float) $product->get_price() ) * (int) $sub['qty'] ) );
+		foreach ( $order->get_items() as $item ) {
+			$item->add_meta_data( 'grind', (string) $sub['grind'], true );
+			$item->add_meta_data( '_ec_sub_id', $id, true );
+			$item->save();
+		}
+		$order->set_address( $parent->get_address( 'billing' ), 'billing' );
+		$order->set_address( $parent->get_address( 'shipping' ), 'shipping' );
+		$ship = new \WC_Order_Item_Shipping();
+		$ship->set_method_title( __( 'Subscriber shipping (free)', 'ember-core' ) );
+		$ship->set_total( 0 );
+		$order->add_item( $ship );
+		$order->set_payment_method( (string) $sub['payment_method'] );
+		$order->update_meta_data( RoastHooks::META, $roast->format( 'Y-m-d' ) );
+		$order->update_meta_data( '_ec_renewal_of', $id );
+		$order->calculate_totals();
+		$order->add_order_note( sprintf( 'Renewal for subscription #%d (roast %s).', $id, $roast->format( 'Y-m-d' ) ) );
+		$order->save();
+		$this->repo->log( $id, 'renewal_created', $order->get_id() );
+
