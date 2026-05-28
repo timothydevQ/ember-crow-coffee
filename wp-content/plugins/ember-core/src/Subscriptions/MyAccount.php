@@ -38,3 +38,30 @@ final class MyAccount {
 		return $out;
 	}
 
+	public function handle(): void {
+		if ( empty( $_POST['ec_sub_action'] ) || ! is_user_logged_in() ) {
+			return;
+		}
+		check_admin_referer( 'ec_sub_manage' );
+		$id  = absint( $_POST['ec_sub_id'] ?? 0 );
+		$sub = $this->repo->find( $id );
+		if ( ! $sub || (int) $sub['customer_id'] !== get_current_user_id() ) {
+			wc_add_notice( __( 'Subscription not found.', 'ember-core' ), 'error' );
+			return;
+		}
+		$s     = $this->settings;
+		$next  = new \DateTimeImmutable( $sub['next_renewal'], wp_timezone() );
+		$weeks = (int) $sub['interval_weeks'];
+
+		switch ( sanitize_key( wp_unslash( $_POST['ec_sub_action'] ) ) ) {
+			case 'skip':
+				$new = $s->renewals()->after( $next, $weeks );
+				$this->repo->update( $id, array( 'next_renewal' => $new->format( 'Y-m-d' ) ), 'active' );
+				$this->repo->log( $id, 'skipped', null, 'to ' . $new->format( 'Y-m-d' ), 'customer' );
+				/* translators: %s: date */
+				wc_add_notice( sprintf( __( 'Skipped. Your next roast is %s.', 'ember-core' ), wp_date( 'M j', $new->getTimestamp() ) ) );
+				break;
+			case 'pause':
+				$new = $s->renewals()->pause( $next, $s->now(), 4 );
+				$this->repo->update( $id, array( 'status' => 'paused', 'next_renewal' => $new->format( 'Y-m-d' ) ) );
+				$this->repo->log( $id, 'paused', null, 'until ' . $new->format( 'Y-m-d' ), 'customer' );
