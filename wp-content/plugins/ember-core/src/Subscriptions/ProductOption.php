@@ -110,3 +110,26 @@ final class ProductOption {
 		return $display;
 	}
 
+	public function line_meta( \WC_Order_Item_Product $item, string $key, array $values ): void {
+		if ( ! empty( $values['ec_sub'] ) ) {
+			$item->add_meta_data( '_ec_sub_weeks', (int) $values['ec_sub']['weeks'], true );
+		}
+	}
+
+	public function require_account( bool $required ): bool {
+		return $required || self::cart_has_subscription();
+	}
+
+	/**
+	 * @param int       $order_id
+	 * @param array     $posted
+	 * @param \WC_Order $order
+	 */
+	public function create_subscriptions( $order_id, $posted, $order ): void {
+		if ( ! $order->get_customer_id() ) {
+			return;
+		}
+		$roast = new \DateTimeImmutable( (string) ( $order->get_meta( RoastHooks::META ) ?: 'today' ), wp_timezone() );
+		$repo  = new Repository();
+		foreach ( $order->get_items() as $item ) {
+			/** @var \WC_Order_Item_Product $item */
