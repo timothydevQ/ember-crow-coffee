@@ -48,3 +48,21 @@ final class Renewals {
 		return $stats;
 	}
 
+	/** @param array<string,mixed> $sub */
+	private function renew( array $sub, \DateTimeImmutable $now ): string {
+		$id      = (int) $sub['id'];
+		$product = wc_get_product( (int) ( $sub['variation_id'] ?: $sub['product_id'] ) );
+		$parent  = wc_get_order( (int) $sub['parent_order_id'] );
+		if ( ! $product || ! $parent || ! $product->is_purchasable() ) {
+			$this->repo->update( $id, array( 'status' => 'paused' ) );
+			$this->repo->log( $id, 'paused', null, 'Product no longer available' );
+			return 'failed';
+		}
+
+		// Claim the row first (optimistic lock) so concurrent runners never double-renew.
+		$roast = $this->settings->roasts()->next_roast( $now );
+		$next  = $this->settings->renewals()->after( $roast, (int) $sub['interval_weeks'] );
+		if ( ! $this->repo->update( $id, array( 'next_renewal' => $next->format( 'Y-m-d' ) ), (string) $sub['status'] ) ) {
+			return 'pending';
+		}
+
