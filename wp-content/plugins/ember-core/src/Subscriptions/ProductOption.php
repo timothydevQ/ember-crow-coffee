@@ -89,3 +89,24 @@ final class ProductOption {
 		return $data;
 	}
 
+	public function price( \WC_Cart $cart ): void {
+		if ( is_admin() && ! wp_doing_ajax() ) {
+			return;
+		}
+		$pricing = $this->settings->sub_pricing();
+		foreach ( $cart->get_cart() as $line ) {
+			if ( ! empty( $line['ec_sub'] ) ) {
+				$regular = (float) wc_get_product( $line['data']->get_id() )->get_price( 'edit' );
+				$line['data']->set_price( $pricing->price( $regular ) );
+			}
+		}
+	}
+
+	public function display( array $display, array $item ): array {
+		if ( ! empty( $item['ec_sub'] ) ) {
+			/* translators: %d: weeks */
+			$display[] = array( 'name' => __( 'Subscription', 'ember-core' ), 'value' => esc_html( sprintf( _n( 'Every %d week', 'Every %d weeks', $item['ec_sub']['weeks'], 'ember-core' ), $item['ec_sub']['weeks'] ) ) );
+		}
+		return $display;
+	}
+
