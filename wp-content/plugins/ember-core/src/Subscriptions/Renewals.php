@@ -130,3 +130,25 @@ final class Renewals {
 		return 'pending';
 	}
 
+	/** A renewal order got paid (pay link, retry, or gateway) → subscription back to active. */
+	public function on_paid( int $order_id ): void {
+		$order = wc_get_order( $order_id );
+		$id    = $order ? (int) $order->get_meta( '_ec_renewal_of' ) : 0;
+		if ( ! $id ) {
+			return;
+		}
+		$sub = $this->repo->find( $id );
+		if ( $sub && 'past_due' === $sub['status'] ) {
+			$this->repo->update( $id, array( 'status' => 'active', 'failures' => 0, 'first_failure_at' => null, 'retry_at' => null ), 'past_due' );
+			$this->repo->log( $id, 'renewed', $order_id, 'Paid after reminder' );
+		}
+	}
+
+	/** "Roasting in 3 days" emails with one-click, signed skip/pause links. */
+	public function send_reminders(): int {
+		$days  = (int) $this->settings->get( 'renewal_reminder_days' );
+		$date  = $this->settings->now()->modify( "+{$days} days" )->format( 'Y-m-d' );
+		$links = new SignedLink( defined( 'EMBER_LINK_SECRET' ) ? (string) EMBER_LINK_SECRET : wp_salt( 'ember_links' ) );
+		$sent  = 0;
+		foreach ( $this->repo->renewing_on( $date ) as $sub ) {
+			$exp     = strtotime( $date . ' 00:00:00' ) ?: time() + DAY_IN_SECONDS;
