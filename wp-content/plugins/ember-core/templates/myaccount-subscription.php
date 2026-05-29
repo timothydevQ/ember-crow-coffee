@@ -19,3 +19,27 @@ $ec_badge  = array(
 	<header class="ec-sub__head">
 		<h3><?php echo esc_html( $product ? $product->get_name() : __( 'Coffee', 'ember-core' ) ); ?> × <?php echo (int) $sub['qty']; ?></h3>
 		<span class="ec-sub__badge"><?php echo esc_html( $ec_badge ); ?></span>
+	</header>
+	<p>
+		<?php
+		echo esc_html(
+			'paused' === $ec_status
+				/* translators: %s: date */
+				? sprintf( __( 'Paused — resumes automatically on %s.', 'ember-core' ), $ec_next )
+				/* translators: 1: date 2: grind 3: weeks */
+				: sprintf( _n( 'Next roast %1$s · %2$s · every %3$d week', 'Next roast %1$s · %2$s · every %3$d weeks', (int) $sub['interval_weeks'], 'ember-core' ), $ec_next, $sub['grind'], (int) $sub['interval_weeks'] )
+		);
+		?>
+	</p>
+
+	<form method="post" class="ec-sub__actions">
+		<?php wp_nonce_field( 'ec_sub_manage' ); ?>
+		<input type="hidden" name="ec_sub_id" value="<?php echo esc_attr( (string) $sub['id'] ); ?>">
+		<?php if ( 'active' === $ec_status ) : ?>
+			<button class="button" name="ec_sub_action" value="skip"><?php esc_html_e( 'Skip next delivery', 'ember-core' ); ?></button>
+			<button class="button" name="ec_sub_action" value="pause"><?php esc_html_e( 'Pause 4 weeks', 'ember-core' ); ?></button>
+		<?php elseif ( 'paused' === $ec_status ) : ?>
+			<button class="button alt" name="ec_sub_action" value="resume"><?php esc_html_e( 'Resume now', 'ember-core' ); ?></button>
+		<?php endif; ?>
+	</form>
+
