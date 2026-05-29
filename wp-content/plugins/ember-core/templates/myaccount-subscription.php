@@ -66,3 +66,20 @@ $ec_badge  = array(
 		</form>
 	</details>
 
+	<details class="ec-sub__cancel">
+		<summary><?php esc_html_e( 'Cancel subscription', 'ember-core' ); ?></summary>
+		<form method="post">
+			<?php wp_nonce_field( 'ec_sub_manage' ); ?>
+			<input type="hidden" name="ec_sub_id" value="<?php echo esc_attr( (string) $sub['id'] ); ?>">
+			<p><?php esc_html_e( 'Too much coffee? Skipping or pausing might be easier. If you still want to cancel, we\'d love to know why:', 'ember-core' ); ?></p>
+			<select name="ec_reason">
+				<option value=""><?php esc_html_e( 'Prefer not to say', 'ember-core' ); ?></option>
+				<option><?php esc_html_e( 'Too much coffee', 'ember-core' ); ?></option>
+				<option><?php esc_html_e( 'Too expensive', 'ember-core' ); ?></option>
+				<option><?php esc_html_e( 'Didn\'t love the taste', 'ember-core' ); ?></option>
+				<option><?php esc_html_e( 'Moving / other', 'ember-core' ); ?></option>
+			</select>
+			<button class="button ec-danger" name="ec_sub_action" value="cancel"><?php esc_html_e( 'Cancel subscription', 'ember-core' ); ?></button>
+		</form>
+	</details>
+</section>
