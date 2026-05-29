@@ -152,3 +152,25 @@ final class Renewals {
 		$sent  = 0;
 		foreach ( $this->repo->renewing_on( $date ) as $sub ) {
 			$exp     = strtotime( $date . ' 00:00:00' ) ?: time() + DAY_IN_SECONDS;
+			$version = (int) $sub['link_version'];
+			$skip    = add_query_arg( 'ec_link', $links->make( (int) $sub['id'], 'skip', $exp, $version ), home_url( '/' ) );
+			$pause   = add_query_arg( 'ec_link', $links->make( (int) $sub['id'], 'pause4', $exp, $version ), home_url( '/' ) );
+			$product = wc_get_product( (int) $sub['product_id'] );
+			$body    = '<p>' . esc_html( sprintf( /* translators: 1: coffee 2: date */ __( 'We\'re roasting your %1$s on %2$s.', 'ember-core' ), $product ? $product->get_name() : 'coffee', wp_date( 'l, M j', strtotime( $date ) ) ) ) . '</p>'
+				. '<p>' . esc_html__( 'Still have plenty? No problem:', 'ember-core' ) . '</p>'
+				. '<p><a href="' . esc_url( $skip ) . '">' . esc_html__( 'Skip this delivery', 'ember-core' ) . '</a> · <a href="' . esc_url( $pause ) . '">' . esc_html__( 'Pause 4 weeks', 'ember-core' ) . '</a> · <a href="' . esc_url( wc_get_account_endpoint_url( 'coffee-subscriptions' ) ) . '">' . esc_html__( 'Change grind or frequency', 'ember-core' ) . '</a></p>';
+			$this->mail( (int) $sub['customer_id'], __( 'Your coffee roasts soon ☕', 'ember-core' ), $body );
+			$this->repo->log( (int) $sub['id'], 'reminder_sent' );
+			++$sent;
+		}
+		return $sent;
+	}
+
+	private function mail( int $customer_id, string $subject, string $html ): void {
+		$user = get_userdata( $customer_id );
+		if ( $user ) {
+			$m = WC()->mailer();
+			$m->send( $user->user_email, $subject, $m->wrap_message( $subject, $html ), array( 'Content-Type: text/html; charset=UTF-8' ) );
+		}
+	}
+}
