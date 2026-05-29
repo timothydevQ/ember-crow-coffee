@@ -111,3 +111,22 @@ final class Renewals {
 			return 'failed';
 		}
 
+		$order->update_status( 'pending', 'Awaiting renewal payment.' );
+		$this->repo->update(
+			$id,
+			array(
+				'status'           => 'past_due',
+				'failures'         => $failures,
+				'first_failure_at' => $first->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' ),
+				'retry_at'         => $step['retry_at']->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' ),
+			)
+		);
+		$this->repo->log( $id, 'payment_pending', $order->get_id(), "Attempt {$failures}" );
+		$this->mail(
+			(int) $sub['customer_id'],
+			__( 'Your next bag is ready to roast — confirm payment', 'ember-core' ),
+			'<p>' . esc_html__( 'Your subscription coffee is scheduled to roast. Tap below to pay and we\'ll roast and ship it right away.', 'ember-core' ) . '</p><p><a style="font-weight:bold" href="' . esc_url( $order->get_checkout_payment_url() ) . '">' . esc_html__( 'Pay for this delivery →', 'ember-core' ) . '</a></p>'
+		);
+		return 'pending';
+	}
+
