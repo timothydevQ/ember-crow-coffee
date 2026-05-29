@@ -15,3 +15,19 @@ final class TierPricing {
 	/** @var array<int,float> min_lb => percent off, ascending */
 	private array $tiers;
 
+	/** @param array<int|string,int|float> $tiers */
+	public function __construct( array $tiers, private float $min_lb = 5.0 ) {
+		$clean = array();
+		foreach ( $tiers as $lb => $pct ) {
+			if ( (float) $pct > 0 && (float) $pct < 90 && (int) $lb >= 0 ) {
+				$clean[ (int) $lb ] = (float) $pct;
+			}
+		}
+		ksort( $clean );
+		$this->tiers = $clean;
+	}
+
+	public static function oz_to_lb( float $oz ): float {
+		return $oz / 16;
+	}
+
