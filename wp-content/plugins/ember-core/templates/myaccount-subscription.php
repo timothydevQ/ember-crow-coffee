@@ -43,3 +43,26 @@ $ec_badge  = array(
 		<?php endif; ?>
 	</form>
 
+	<details class="ec-sub__edit">
+		<summary><?php esc_html_e( 'Change grind or frequency', 'ember-core' ); ?></summary>
+		<form method="post">
+			<?php wp_nonce_field( 'ec_sub_manage' ); ?>
+			<input type="hidden" name="ec_sub_id" value="<?php echo esc_attr( (string) $sub['id'] ); ?>">
+			<label><?php esc_html_e( 'Grind', 'ember-core' ); ?>
+				<select name="ec_grind">
+					<?php foreach ( \Ember\Core\Subscriptions\MyAccount::grinds() as $ec_g ) : ?>
+						<option <?php selected( $sub['grind'], $ec_g ); ?>><?php echo esc_html( $ec_g ); ?></option>
+					<?php endforeach; ?>
+				</select>
+			</label>
+			<label><?php esc_html_e( 'Every', 'ember-core' ); ?>
+				<select name="ec_weeks">
+					<?php foreach ( array( 1, 2, 3, 4 ) as $ec_w ) : ?>
+						<option value="<?php echo esc_attr( (string) $ec_w ); ?>" <?php selected( (int) $sub['interval_weeks'], $ec_w ); ?>><?php echo esc_html( sprintf( /* translators: %d: weeks */ _n( '%d week', '%d weeks', $ec_w, 'ember-core' ), $ec_w ) ); ?></option>
+					<?php endforeach; ?>
+				</select>
+			</label>
+			<button class="button" name="ec_sub_action" value="update"><?php esc_html_e( 'Save', 'ember-core' ); ?></button>
+		</form>
+	</details>
+
