@@ -87,3 +87,27 @@ final class Renewals {
 		$order->save();
 		$this->repo->log( $id, 'renewal_created', $order->get_id() );
 
+		$paid = (bool) apply_filters( 'ember_collect_renewal_payment', false, $order, $sub );
+		if ( $paid ) {
+			$this->repo->update( $id, array( 'status' => 'active', 'failures' => 0, 'first_failure_at' => null, 'retry_at' => null ) );
+			$this->repo->log( $id, 'renewed', $order->get_id() );
+			return 'renewed';
+		}
+		return $this->awaiting_payment( $sub, $order, $now );
+	}
+
+	/** @param array<string,mixed> $sub */
+	private function awaiting_payment( array $sub, \WC_Order $order, \DateTimeImmutable $now ): string {
+		$id       = (int) $sub['id'];
+		$failures = (int) $sub['failures'] + 1;
+		$first    = $sub['first_failure_at'] ? new \DateTimeImmutable( $sub['first_failure_at'] . ' UTC' ) : $now;
+		$step     = $this->settings->dunning()->next( $failures, $first );
+
+		if ( 'cancel' === $step['action'] ) {
+			$order->update_status( 'cancelled', 'Subscription cancelled after unpaid renewal retries.' );
+			$this->repo->update( $id, array( 'status' => 'cancelled' ) );
+			$this->repo->log( $id, 'cancelled', $order->get_id(), 'Dunning exhausted' );
+			$this->mail( (int) $sub['customer_id'], __( 'Your coffee subscription has been cancelled', 'ember-core' ), '<p>' . esc_html__( 'We couldn\'t collect payment for your last few deliveries, so we\'ve cancelled the subscription. You can restart it anytime from your account — we\'d love to roast for you again.', 'ember-core' ) . '</p>' );
+			return 'failed';
+		}
+
