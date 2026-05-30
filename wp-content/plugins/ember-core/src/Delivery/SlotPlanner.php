@@ -39,3 +39,24 @@ final class SlotPlanner {
 			foreach ( $this->slots as $key => [ $start, $end, $cap ] ) {
 				[ $h, $m ] = array_map( 'intval', explode( ':', $start ) );
 				if ( $day->setTime( $h, $m ) < $earliest ) {
+					continue;
+				}
+				$left = (int) $cap - (int) ( $booked[ $day->format( 'Y-m-d' ) . '|' . $key ] ?? 0 );
+				if ( $left > 0 ) {
+					$out[] = array( 'date' => $day->format( 'Y-m-d' ), 'slot' => (string) $key, 'start' => $start, 'end' => $end, 'remaining' => $left );
+				}
+			}
+		}
+		return $out;
+	}
+
+	/** @param array<string,int> $booked */
+	public function is_available( string $date, string $slot, \DateTimeImmutable $now, array $booked = array() ): bool {
+		foreach ( $this->available( $now, $booked ) as $s ) {
+			if ( $s['date'] === $date && $s['slot'] === $slot ) {
+				return true;
+			}
+		}
+		return false;
+	}
+}
