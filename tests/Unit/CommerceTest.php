@@ -45,3 +45,21 @@ final class CommerceTest extends TestCase {
 		$this->assertSame( 0.0, CreditPolicy::can_use_terms( true, 100, 250, 10, 0 )['available'] );
 	}
 
+	public function test_due_date_skips_weekend(): void {
+		$this->assertSame( '2027-01-06', CreditPolicy::due_date( self::at( '2026-12-07' ), 30 )->format( 'Y-m-d' ) ); // Wed
+		$this->assertSame( '2027-01-11', CreditPolicy::due_date( self::at( '2026-12-10' ), 30 )->format( 'Y-m-d' ) ); // Sat → Mon
+	}
+
+	/* ---- Delivery slots ---- */
+
+	private function planner(): SlotPlanner {
+		return new SlotPlanner( array( 2, 5 ), array( 'morning' => array( '09:00', '12:00', 2 ), 'afternoon' => array( '13:00', '17:00', 3 ) ), 18, 10 );
+	}
+
+	public function test_slots_respect_days_and_lead_time(): void {
+		// Mon 4pm: Tue 9am is only 17h away (lead time 18h); horizon of 10 days ends Thu Dec 17.
+		$slots = $this->planner()->available( self::at( '2026-12-07 16:00' ) );
+		$this->assertSame( array( '2026-12-08|afternoon', '2026-12-11|morning', '2026-12-11|afternoon', '2026-12-15|morning', '2026-12-15|afternoon' ),
+			array_map( static fn( $s ) => $s['date'] . '|' . $s['slot'], $slots ) );
+	}
+
