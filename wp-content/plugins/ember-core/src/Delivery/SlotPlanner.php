@@ -24,3 +24,18 @@ final class SlotPlanner {
 		private int $horizon_days = 10
 	) {}
 
+	/**
+	 * @param array<string,int> $booked "Y-m-d|slot" => count
+	 * @return list<array{date:string,slot:string,start:string,end:string,remaining:int}>
+	 */
+	public function available( \DateTimeImmutable $now, array $booked = array() ): array {
+		$out      = array();
+		$earliest = $now->modify( "+{$this->lead_hours} hours" );
+		for ( $i = 0; $i <= $this->horizon_days; $i++ ) {
+			$day = $now->setTime( 0, 0 )->modify( "+{$i} days" );
+			if ( ! in_array( (int) $day->format( 'N' ), $this->days, true ) ) {
+				continue;
+			}
+			foreach ( $this->slots as $key => [ $start, $end, $cap ] ) {
+				[ $h, $m ] = array_map( 'intval', explode( ':', $start ) );
+				if ( $day->setTime( $h, $m ) < $earliest ) {
