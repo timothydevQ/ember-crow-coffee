@@ -63,3 +63,31 @@ final class CommerceTest extends TestCase {
 			array_map( static fn( $s ) => $s['date'] . '|' . $s['slot'], $slots ) );
 	}
 
+	public function test_full_slots_disappear(): void {
+		$p      = $this->planner();
+		$booked = array( '2026-12-11|morning' => 2, '2026-12-11|afternoon' => 1 );
+		$slots  = $p->available( self::at( '2026-12-08 20:00' ), $booked );
+		$this->assertSame( '2026-12-11', $slots[0]['date'] );
+		$this->assertSame( 'afternoon', $slots[0]['slot'] );
+		$this->assertSame( 2, $slots[0]['remaining'] );
+		$this->assertFalse( $p->is_available( '2026-12-11', 'morning', self::at( '2026-12-08 20:00' ), $booked ) );
+		$this->assertTrue( $p->is_available( '2026-12-11', 'afternoon', self::at( '2026-12-08 20:00' ), $booked ) );
+	}
+
+	/* ---- Shipping ---- */
+
+	public function test_weight_tiers_include_packaging(): void {
+		$this->assertSame( 5.95, WeightTiers::quote( 12 )['price'] );   // 15 oz
+		$this->assertSame( 7.95, WeightTiers::quote( 24 )['price'] );   // 27 oz (two bags)
+		$this->assertSame( 10.95, WeightTiers::quote( 32 )['price'] );  // 35 oz
+		$this->assertSame( 13.95, WeightTiers::quote( 80 )['price'] );  // 83 oz (5 lb café pack)
+		$this->assertSame( 20.7, WeightTiers::quote( 160 )['price'] );  // 163 oz: 67 oz over 96 → 5 lb × $1.35 + $13.95
+	}
+
+	public function test_free_shipping_rules(): void {
+		$this->assertTrue( WeightTiers::is_free( 10, 45, true ) );
+		$this->assertTrue( WeightTiers::is_free( 45, 45, false ) );
+		$this->assertFalse( WeightTiers::is_free( 44.99, 45, false ) );
+		$this->assertFalse( WeightTiers::is_free( 500, 0, false ) );
+	}
+
