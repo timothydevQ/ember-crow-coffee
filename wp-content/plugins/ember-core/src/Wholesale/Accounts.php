@@ -47,3 +47,20 @@ final class Accounts {
 		$m->send( $user->user_email, $s, $m->wrap_message( $s, '<p>' . esc_html__( 'Wholesale pricing now applies automatically when you\'re logged in, and you can pay by invoice (Net 30). Minimum order 5 lb.', 'ember-core' ) . '</p>' ), array( 'Content-Type: text/html; charset=UTF-8' ) );
 	}
 
+	public function form(): string {
+		if ( self::is_wholesale() ) {
+			return '<p class="ec-ws-note">' . esc_html__( 'You\'re set up for wholesale — prices in the shop already include your discount.', 'ember-core' ) . '</p>';
+		}
+		if ( ! is_user_logged_in() ) {
+			return '<p>' . sprintf( /* translators: %s: link */ esc_html__( 'Please %s first, then apply here.', 'ember-core' ), '<a href="' . esc_url( wc_get_page_permalink( 'myaccount' ) ) . '">' . esc_html__( 'create an account or log in', 'ember-core' ) . '</a>' ) . '</p>';
+		}
+		if ( 'pending' === get_user_meta( get_current_user_id(), '_ec_wholesale_status', true ) ) {
+			return '<p class="ec-ws-note">' . esc_html__( 'Thanks — your application is with our team. We usually reply within 2 business days.', 'ember-core' ) . '</p>';
+		}
+		ob_start();
+		?>
+		<form method="post" class="ec-ws-form">
+			<?php wp_nonce_field( 'ec_ws_apply' ); ?>
+			<p><label><?php esc_html_e( 'Business name', 'ember-core' ); ?> <input type="text" name="ec_business" required maxlength="120"></label></p>
+			<p><label><?php esc_html_e( 'Business type', 'ember-core' ); ?>
+				<select name="ec_type"><option>Café</option><option>Restaurant</option><option>Office</option><option>Grocery / retail</option><option>Other</option></select></label></p>
