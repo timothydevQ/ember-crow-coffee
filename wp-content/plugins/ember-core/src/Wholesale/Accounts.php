@@ -17,3 +17,33 @@ final class Accounts {
 
 	public const ROLE = 'ec_wholesale';
 
+	public function register(): void {
+		add_shortcode( 'ember_wholesale_application', array( $this, 'form' ) );
+		add_action( 'template_redirect', array( $this, 'submit' ) );
+		add_action( 'show_user_profile', array( $this, 'profile_panel' ) );
+		add_action( 'edit_user_profile', array( $this, 'profile_panel' ) );
+		add_action( 'edit_user_profile_update', array( $this, 'profile_save' ) );
+	}
+
+	public static function is_wholesale( ?int $user_id = null ): bool {
+		$user = $user_id ? get_userdata( $user_id ) : wp_get_current_user();
+		return $user && in_array( self::ROLE, (array) $user->roles, true );
+	}
+
+	public static function credit_limit( int $user_id ): float {
+		return (float) get_user_meta( $user_id, '_ec_credit_limit', true );
+	}
+
+	public static function approve( int $user_id, float $credit_limit ): void {
+		$user = get_userdata( $user_id );
+		if ( ! $user ) {
+			return;
+		}
+		$user->add_role( self::ROLE );
+		update_user_meta( $user_id, '_ec_wholesale_status', 'approved' );
+		update_user_meta( $user_id, '_ec_credit_limit', max( 0, $credit_limit ) );
+		$m = WC()->mailer();
+		$s = __( 'Your Ember & Crow wholesale account is approved', 'ember-core' );
+		$m->send( $user->user_email, $s, $m->wrap_message( $s, '<p>' . esc_html__( 'Wholesale pricing now applies automatically when you\'re logged in, and you can pay by invoice (Net 30). Minimum order 5 lb.', 'ember-core' ) . '</p>' ), array( 'Content-Type: text/html; charset=UTF-8' ) );
+	}
+
