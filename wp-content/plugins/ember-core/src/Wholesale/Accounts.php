@@ -64,3 +64,26 @@ final class Accounts {
 			<p><label><?php esc_html_e( 'Business name', 'ember-core' ); ?> <input type="text" name="ec_business" required maxlength="120"></label></p>
 			<p><label><?php esc_html_e( 'Business type', 'ember-core' ); ?>
 				<select name="ec_type"><option>Café</option><option>Restaurant</option><option>Office</option><option>Grocery / retail</option><option>Other</option></select></label></p>
+			<p><label><?php esc_html_e( 'Estimated coffee per week (lb)', 'ember-core' ); ?> <input type="number" name="ec_volume" min="1" max="2000" required></label></p>
+			<p><label><?php esc_html_e( 'Sales tax resale certificate # (optional)', 'ember-core' ); ?> <input type="text" name="ec_resale" maxlength="40" autocomplete="off"></label></p>
+			<p><button class="button alt" name="ec_ws_apply" value="1"><?php esc_html_e( 'Apply for wholesale', 'ember-core' ); ?></button></p>
+		</form>
+		<?php
+		return (string) ob_get_clean();
+	}
+
+	public function submit(): void {
+		if ( empty( $_POST['ec_ws_apply'] ) || ! is_user_logged_in() ) {
+			return;
+		}
+		check_admin_referer( 'ec_ws_apply' );
+		$uid = get_current_user_id();
+		update_user_meta( $uid, '_ec_wholesale_status', 'pending' );
+		update_user_meta(
+			$uid,
+			'_ec_wholesale_application',
+			array(
+				'business' => sanitize_text_field( wp_unslash( $_POST['ec_business'] ?? '' ) ),
+				'type'     => sanitize_text_field( wp_unslash( $_POST['ec_type'] ?? '' ) ),
+				'volume'   => absint( $_POST['ec_volume'] ?? 0 ),
+				'resale'   => sanitize_text_field( wp_unslash( $_POST['ec_resale'] ?? '' ) ),
