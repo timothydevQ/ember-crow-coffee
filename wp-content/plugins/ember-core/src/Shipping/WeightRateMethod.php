@@ -39,3 +39,24 @@ class WeightRateMethod extends \WC_Shipping_Method {
 			if ( $p instanceof \WC_Product && $p->needs_shipping() ) {
 				$oz += (float) wc_get_weight( (float) $p->get_weight(), 'oz' ) * (int) $line['quantity'];
 			}
+		}
+		if ( $oz <= 0 ) {
+			return;
+		}
+		$settings = new Settings();
+		$roast    = $settings->roasts()->next_roast( $settings->now() );
+		$quote    = WeightTiers::quote( $oz );
+		$free     = WeightTiers::is_free( (float) ( $package['contents_cost'] ?? 0 ), (float) $settings->get( 'free_shipping_subtotal' ), ProductOption::cart_has_subscription() );
+
+		$this->add_rate(
+			array(
+				'id'        => $this->get_rate_id(),
+				/* translators: 1: title 2: date */
+				'label'     => sprintf( __( '%1$s — roasted & shipped %2$s', 'ember-core' ), $free ? __( 'Free shipping', 'ember-core' ) : $this->title, wp_date( 'D M j', $roast->getTimestamp() ) ),
+				'cost'      => $free ? 0 : $quote['price'],
+				'package'   => $package,
+				'meta_data' => array( 'parcel_oz' => round( $quote['oz'], 1 ), 'tier' => $quote['tier'] ),
+			)
+		);
+	}
+}
