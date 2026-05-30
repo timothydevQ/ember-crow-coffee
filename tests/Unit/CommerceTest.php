@@ -91,3 +91,26 @@ final class CommerceTest extends TestCase {
 		$this->assertFalse( WeightTiers::is_free( 500, 0, false ) );
 	}
 
+	/* ---- Catalog ---- */
+
+	public function test_coffee_profile(): void {
+		$p = CoffeeProfile::from_array( array( 'origin' => 'Ethiopia', 'roast' => '2', 'altitude_m' => 2000, 'notes' => array( 'jasmine', '', 'bergamot' ) ) );
+		$this->assertNotNull( $p );
+		$this->assertSame( array( 'jasmine', 'bergamot' ), $p->notes );
+		$this->assertSame( 'Light-medium', $p->roast_label() );
+		$this->assertSame( 'pour_over', $p->suggested_methods()[0] );
+		$this->assertSame( 'espresso', ( new CoffeeProfile( 'Brazil', '', '', 5, 1000, array() ) )->suggested_methods()[0] );
+		$this->assertNull( CoffeeProfile::from_array( array( 'origin' => '', 'roast' => 3 ) ) );
+		$this->assertNull( CoffeeProfile::from_array( array( 'origin' => 'X', 'roast' => 9 ) ) );
+	}
+
+	public function test_brew_ratios(): void {
+		$this->assertSame( 352, BrewRatio::water_for( 22, 'pour_over' ) );
+		$this->assertSame( 30.0, BrewRatio::coffee_for( 450, 'french_press' ) );
+		$this->assertSame( 15, BrewRatio::servings_per_bag( 12, 'pour_over' ) );   // 340 g / 22 g
+		$this->assertSame( 18, BrewRatio::servings_per_bag( 12, 'espresso' ) );    // 340 g / 18 g
+		$this->assertArrayHasKey( 'espresso', BrewRatio::to_json_config() );
+		$this->expectException( \InvalidArgumentException::class );
+		BrewRatio::water_for( 20, 'cold_brew_tower' );
+	}
+}
