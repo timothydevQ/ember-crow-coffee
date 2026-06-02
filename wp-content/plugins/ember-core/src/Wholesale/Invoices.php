@@ -25,3 +25,26 @@ final class Invoices {
 		add_action( 'woocommerce_email_after_order_table', array( $this, 'email' ), 10, 3 );
 	}
 
+	public static function open( \WC_Order $order, int $terms_days, string $po = '' ): void {
+		$due = CreditPolicy::due_date( new \DateTimeImmutable( 'now', wp_timezone() ), $terms_days );
+		$order->update_meta_data( '_ec_invoice_status', 'open' );
+		$order->update_meta_data( '_ec_invoice_due', $due->format( 'Y-m-d' ) );
+		if ( $po ) {
+			$order->update_meta_data( '_ec_po_number', $po );
+		}
+		$order->save();
+	}
+
+	/** @return list<\WC_Order> */
+	private static function open_invoices( int $user_id = 0 ): array {
+		$args = array(
+			'limit'      => -1,
+			'status'     => array( 'processing', 'completed', 'on-hold' ),
+			'meta_query' => array( array( 'key' => '_ec_invoice_status', 'value' => 'open' ) ), // phpcs:ignore WordPress.DB.SlowDBQuery
+		);
+		if ( $user_id ) {
+			$args['customer_id'] = $user_id;
+		}
+		return wc_get_orders( $args );
+	}
+
