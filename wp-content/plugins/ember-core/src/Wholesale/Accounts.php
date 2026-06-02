@@ -87,3 +87,30 @@ final class Accounts {
 				'type'     => sanitize_text_field( wp_unslash( $_POST['ec_type'] ?? '' ) ),
 				'volume'   => absint( $_POST['ec_volume'] ?? 0 ),
 				'resale'   => sanitize_text_field( wp_unslash( $_POST['ec_resale'] ?? '' ) ),
+				'date'     => current_time( 'mysql' ),
+			)
+		);
+		wp_mail( get_option( 'admin_email' ), 'New wholesale application', 'Review: ' . admin_url( 'user-edit.php?user_id=' . $uid ) );
+		wc_add_notice( __( 'Application received — we\'ll be in touch within 2 business days.', 'ember-core' ) );
+		wp_safe_redirect( wp_get_referer() ?: home_url() );
+		exit;
+	}
+
+	public function profile_panel( \WP_User $user ): void {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+		$app    = (array) get_user_meta( $user->ID, '_ec_wholesale_application', true );
+		$status = (string) get_user_meta( $user->ID, '_ec_wholesale_status', true ) ?: 'none';
+		wp_nonce_field( 'ec_ws_admin', 'ec_ws_admin_nonce' );
+		echo '<h2>' . esc_html__( 'Wholesale account', 'ember-core' ) . '</h2><table class="form-table"><tr><th>' . esc_html__( 'Status', 'ember-core' ) . '</th><td><select name="ec_ws_status">';
+		foreach ( array( 'none', 'pending', 'approved', 'suspended' ) as $s ) {
+			echo '<option ' . selected( $status, $s, false ) . '>' . esc_html( $s ) . '</option>';
+		}
+		echo '</select></td></tr><tr><th>' . esc_html__( 'Credit limit ($)', 'ember-core' ) . '</th><td><input type="number" name="ec_credit" min="0" step="100" value="' . esc_attr( (string) self::credit_limit( $user->ID ) ) . '"></td></tr>';
+		if ( $app ) {
+			echo '<tr><th>' . esc_html__( 'Application', 'ember-core' ) . '</th><td>' . esc_html( sprintf( '%s (%s) — ~%d lb/week — resale #%s — %s', $app['business'] ?? '', $app['type'] ?? '', $app['volume'] ?? 0, $app['resale'] ?? '—', $app['date'] ?? '' ) ) . '</td></tr>';
+		}
+		echo '</table>';
+	}
+
