@@ -65,3 +65,32 @@ class NetTermsGateway extends \WC_Payment_Gateway {
 		woocommerce_form_field( 'ec_po_number', array( 'type' => 'text', 'label' => __( 'PO number (optional)', 'ember-core' ), 'custom_attributes' => array( 'maxlength' => 40 ) ) );
 	}
 
+	/** @param int $order_id */
+	public function process_payment( $order_id ): array {
+		$order = wc_get_order( $order_id );
+		$e     = self::eligibility( (int) $order->get_customer_id(), (float) $order->get_total() );
+		if ( ! $e['allowed'] ) {
+			wc_add_notice( esc_html( $e['reason'] ), 'error' );
+			return array( 'result' => 'failure' );
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the checkout nonce.
+		$po = sanitize_text_field( wp_unslash( $_POST['ec_po_number'] ?? '' ) );
+		Invoices::open( $order, (int) $this->get_option( 'terms_days', 30 ), $po );
+		$order->update_status( 'processing', 'Invoiced on Net terms.' );
+		WC()->cart->empty_cart();
+		return array( 'result' => 'success', 'redirect' => $this->get_return_url( $order ) );
+	}
+
+	public function collect_renewal( bool $paid, \WC_Order $order ): bool {
+		if ( $paid || ! Accounts::is_wholesale( (int) $order->get_customer_id() ) ) {
+			return $paid;
+		}
+		if ( ! self::eligibility( (int) $order->get_customer_id(), (float) $order->get_total() )['allowed'] ) {
+			return false;
+		}
+		$order->set_payment_method( $this );
+		Invoices::open( $order, (int) $this->get_option( 'terms_days', 30 ), 'SUB' );
+		$order->update_status( 'processing', 'Subscription renewal invoiced on Net terms.' );
+		return true;
+	}
+}
