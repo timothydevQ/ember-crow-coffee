@@ -73,3 +73,17 @@ final class Invoices {
 		}
 	}
 
+	public function action( array $actions, $order ): array {
+		if ( $order instanceof \WC_Order && 'open' === $order->get_meta( '_ec_invoice_status' ) ) {
+			$actions['ec_mark_invoice_paid'] = __( 'Mark invoice paid', 'ember-core' );
+		}
+		return $actions;
+	}
+
+	public function mark_paid( \WC_Order $order ): void {
+		$order->update_meta_data( '_ec_invoice_status', 'paid' );
+		$order->update_meta_data( '_ec_invoice_paid_at', wp_date( 'Y-m-d' ) );
+		$order->add_order_note( sprintf( 'Invoice marked paid by %s.', wp_get_current_user()->display_name ) );
+		$order->save();
+	}
+
