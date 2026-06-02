@@ -62,3 +62,25 @@ final class PricingHooks {
 		}
 	}
 
+	public function banner(): void {
+		if ( ! Accounts::is_wholesale() ) {
+			return;
+		}
+		$r = $this->settings->wholesale()->for_pounds( $this->cart_pounds( WC()->cart ) );
+		echo '<div class="ec-ws-banner">' . esc_html( sprintf( /* translators: %s: percent */ __( 'Wholesale pricing: %s%% off retail.', 'ember-core' ), $r['pct'] ) );
+		if ( null !== $r['next_lb'] ) {
+			/* translators: 1: lb 2: percent */
+			echo ' ' . esc_html( sprintf( __( 'Add %1$s lb more to reach %2$s%% off.', 'ember-core' ), $r['next_lb'], $r['next_pct'] ) );
+		}
+		echo '</div>';
+	}
+
+	public function price_html( string $html, \WC_Product $product ): string {
+		if ( ! Accounts::is_wholesale() || ! CoffeeAdmin::is_coffee( $product ) || is_admin() ) {
+			return $html;
+		}
+		$base = $this->settings->wholesale()->for_pounds( (float) $this->settings->get( 'wholesale_min_lb' ) )['pct'];
+		/* translators: %s: percent */
+		return $html . ' <span class="ec-ws-price">' . esc_html( sprintf( __( 'wholesale from %s%% off', 'ember-core' ), $base ) ) . '</span>';
+	}
+
