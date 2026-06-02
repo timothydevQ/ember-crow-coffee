@@ -114,3 +114,20 @@ final class Accounts {
 		echo '</table>';
 	}
 
+	public function profile_save( int $user_id ): void {
+		if ( ! current_user_can( 'manage_woocommerce' ) || ! isset( $_POST['ec_ws_admin_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['ec_ws_admin_nonce'] ) ), 'ec_ws_admin' ) ) {
+			return;
+		}
+		$status = sanitize_key( wp_unslash( $_POST['ec_ws_status'] ?? 'none' ) );
+		$credit = (float) ( $_POST['ec_credit'] ?? 0 );
+		if ( 'approved' === $status && ! self::is_wholesale( $user_id ) ) {
+			self::approve( $user_id, $credit );
+			return;
+		}
+		update_user_meta( $user_id, '_ec_wholesale_status', $status );
+		update_user_meta( $user_id, '_ec_credit_limit', max( 0, $credit ) );
+		if ( in_array( $status, array( 'suspended', 'none' ), true ) ) {
+			get_userdata( $user_id )?->remove_role( self::ROLE );
+		}
+	}
+}
