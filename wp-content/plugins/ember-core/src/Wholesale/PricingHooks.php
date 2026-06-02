@@ -84,3 +84,23 @@ final class PricingHooks {
 		return $html . ' <span class="ec-ws-price">' . esc_html( sprintf( __( 'wholesale from %s%% off', 'ember-core' ), $base ) ) . '</span>';
 	}
 
+	/** Café packs are hidden from retail shoppers, visible to wholesale accounts. */
+	public function visibility( bool $visible, int $product_id ): bool {
+		if ( has_term( 'wholesale', 'product_cat', $product_id ) ) {
+			return Accounts::is_wholesale();
+		}
+		return $visible;
+	}
+
+	public function purchasable( bool $ok, \WC_Product $p ): bool {
+		return $ok && ( ! has_term( 'wholesale', 'product_cat', $p->get_parent_id() ?: $p->get_id() ) || Accounts::is_wholesale() );
+	}
+
+	/** Retail promo codes don't stack on wholesale pricing. */
+	public function no_retail_coupons( bool $valid, \WC_Coupon $coupon ): bool {
+		if ( $valid && Accounts::is_wholesale() && ! $coupon->get_meta( '_ec_wholesale_ok' ) ) {
+			throw new \Exception( esc_html__( 'Promo codes can\'t be combined with wholesale pricing.', 'ember-core' ) );
+		}
+		return $valid;
+	}
+}
