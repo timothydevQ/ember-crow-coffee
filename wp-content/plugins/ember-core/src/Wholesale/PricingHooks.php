@@ -37,3 +37,28 @@ final class PricingHooks {
 		return TierPricing::oz_to_lb( $oz );
 	}
 
+	public function apply( \WC_Cart $cart ): void {
+		if ( ( is_admin() && ! wp_doing_ajax() ) || ! Accounts::is_wholesale() ) {
+			return;
+		}
+		$tiers = $this->settings->wholesale();
+		$pct   = $tiers->for_pounds( $this->cart_pounds( $cart ) )['pct'];
+		foreach ( $cart->get_cart() as $l ) {
+			if ( CoffeeAdmin::is_coffee( $l['data'] ) ) {
+				$retail = (float) wc_get_product( $l['data']->get_id() )->get_regular_price( 'edit' );
+				$l['data']->set_price( $tiers->unit_price( $retail, $pct ) );
+			}
+		}
+	}
+
+	public function minimum(): void {
+		if ( ! Accounts::is_wholesale() || ! WC()->cart ) {
+			return;
+		}
+		$r = $this->settings->wholesale()->for_pounds( $this->cart_pounds( WC()->cart ) );
+		if ( ! $r['meets_minimum'] ) {
+			/* translators: %s: pounds */
+			wc_add_notice( sprintf( __( 'Wholesale orders start at %1$s lb of coffee — add %2$s lb more.', 'ember-core' ), (float) $this->settings->get( 'wholesale_min_lb' ), $r['short_lb'] ), 'error' );
+		}
+	}
+
