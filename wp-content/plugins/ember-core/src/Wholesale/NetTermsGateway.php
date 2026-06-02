@@ -49,3 +49,19 @@ class NetTermsGateway extends \WC_Payment_Gateway {
 		);
 	}
 
+	public function is_available(): bool {
+		if ( ! parent::is_available() || ! is_user_logged_in() || ! Accounts::is_wholesale() ) {
+			return false;
+		}
+		$total = WC()->cart ? (float) WC()->cart->get_total( 'edit' ) : 0.0;
+		return self::eligibility( get_current_user_id(), $total )['allowed'];
+	}
+
+	public function payment_fields(): void {
+		$e = self::eligibility( get_current_user_id(), WC()->cart ? (float) WC()->cart->get_total( 'edit' ) : 0.0 );
+		echo wpautop( wp_kses_post( $this->description ) );
+		/* translators: %s: amount */
+		echo '<p class="ec-credit">' . esc_html( sprintf( __( 'Available credit: %s', 'ember-core' ), wp_strip_all_tags( wc_price( $e['available'] ) ) ) ) . '</p>';
+		woocommerce_form_field( 'ec_po_number', array( 'type' => 'text', 'label' => __( 'PO number (optional)', 'ember-core' ), 'custom_attributes' => array( 'maxlength' => 40 ) ) );
+	}
+
