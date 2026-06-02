@@ -48,3 +48,28 @@ final class Invoices {
 		return wc_get_orders( $args );
 	}
 
+	public static function outstanding( int $user_id ): float {
+		return array_sum( array_map( static fn( \WC_Order $o ) => (float) $o->get_total(), self::open_invoices( $user_id ) ) );
+	}
+
+	public static function overdue_count( int $user_id ): int {
+		$today = wp_date( 'Y-m-d' );
+		return count( array_filter( self::open_invoices( $user_id ), static fn( \WC_Order $o ) => (string) $o->get_meta( '_ec_invoice_due' ) < $today ) );
+	}
+
+	/** Weekday mornings: polite reminder 3 days before due, firmer once overdue (weekly). */
+	public function remind(): void {
+		$today = new \DateTimeImmutable( 'today', wp_timezone() );
+		foreach ( self::open_invoices() as $order ) {
+			$due  = new \DateTimeImmutable( (string) $order->get_meta( '_ec_invoice_due' ), wp_timezone() );
+			$days = (int) $today->diff( $due )->format( '%r%a' );
+			if ( 3 === $days || ( $days < 0 && 0 === abs( $days ) % 7 ) ) {
+				$m = WC()->mailer();
+				/* translators: 1: order number 2: date */
+				$s = $days > 0 ? sprintf( __( 'Invoice #%1$s is due %2$s', 'ember-core' ), $order->get_order_number(), wp_date( 'M j', $due->getTimestamp() ) ) : sprintf( __( 'Invoice #%1$s is past due', 'ember-core' ), $order->get_order_number() );
+				$m->send( $order->get_billing_email(), $s, $m->wrap_message( $s, '<p>' . esc_html( sprintf( /* translators: %s: amount */ __( 'Amount due: %s. Reply to this email for ACH details or a copy of the invoice.', 'ember-core' ), wp_strip_all_tags( wc_price( (float) $order->get_total() ) ) ) ) . '</p>' ), array( 'Content-Type: text/html; charset=UTF-8' ) );
+				$order->add_order_note( 'Invoice reminder sent.' );
+			}
+		}
+	}
+
