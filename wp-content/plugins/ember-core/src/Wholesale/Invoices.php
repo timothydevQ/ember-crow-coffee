@@ -87,3 +87,33 @@ final class Invoices {
 		$order->save();
 	}
 
+	public function panel( \WC_Order $order ): void {
+		$status = (string) $order->get_meta( '_ec_invoice_status' );
+		if ( ! $status ) {
+			return;
+		}
+		$due     = (string) $order->get_meta( '_ec_invoice_due' );
+		$overdue = 'open' === $status && $due < wp_date( 'Y-m-d' );
+		printf(
+			'<p><strong>%s</strong> %s · %s %s%s</p>',
+			esc_html__( 'Invoice:', 'ember-core' ),
+			esc_html( strtoupper( $status ) ),
+			esc_html__( 'due', 'ember-core' ),
+			esc_html( $due ),
+			$overdue ? ' <span style="color:#b32d2e;font-weight:700">' . esc_html__( 'OVERDUE', 'ember-core' ) . '</span>' : ''
+		);
+		if ( $order->get_meta( '_ec_po_number' ) ) {
+			echo '<p><strong>PO:</strong> ' . esc_html( (string) $order->get_meta( '_ec_po_number' ) ) . '</p>';
+		}
+	}
+
+	/** @param \WC_Order $order */
+	public function email( $order, bool $sent_to_admin, bool $plain ): void {
+		if ( ! $order instanceof \WC_Order || 'open' !== $order->get_meta( '_ec_invoice_status' ) ) {
+			return;
+		}
+		/* translators: %s: date */
+		$t = sprintf( __( 'Payment due by %s (Net terms).', 'ember-core' ), wp_date( 'F j, Y', strtotime( (string) $order->get_meta( '_ec_invoice_due' ) ) ) );
+		echo $plain ? esc_html( $t ) . "\n" : '<p><strong>' . esc_html( $t ) . '</strong></p>';
+	}
+}
