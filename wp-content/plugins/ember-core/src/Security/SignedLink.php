@@ -25,3 +25,26 @@ final class SignedLink {
 		return rtrim( strtr( base64_encode( $s ), '+/', '-_' ), '=' );
 	}
 
+	private static function unb64( string $s ): string|false {
+		return base64_decode( strtr( $s, '-_', '+/' ), true );
+	}
+
+	public function make( int $subscription_id, string $action, int $expires_at, int $version = 1 ): string {
+		if ( ! in_array( $action, self::ACTIONS, true ) ) {
+			throw new \InvalidArgumentException( "Unknown action {$action}" );
+		}
+		$payload = self::b64( (string) json_encode( array( 's' => $subscription_id, 'a' => $action, 'e' => $expires_at, 'v' => $version ) ) );
+		return $payload . '.' . self::b64( hash_hmac( 'sha256', $payload, $this->secret, true ) );
+	}
+
+	/**
+	 * Reads the subscription id from a token WITHOUT trusting it — only so the caller can load the
+	 * subscription's current link_version and then call verify(). Never act on this value alone.
+	 */
+	public static function peek_subscription( string $token ): ?int {
+		$payload = explode( '.', $token )[0] ?? '';
+		$json    = self::unb64( $payload );
+		$data    = false === $json ? null : json_decode( $json, true );
+		return is_array( $data ) && isset( $data['s'] ) && is_int( $data['s'] ) ? $data['s'] : null;
+	}
+
