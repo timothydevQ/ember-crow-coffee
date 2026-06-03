@@ -132,3 +132,27 @@ final class SlotPicker {
 		}
 	}
 
+	/** @param \WC_Order $order */
+	public function email( $order, bool $sent_to_admin, bool $plain ): void {
+		$l = $order instanceof \WC_Order ? $this->label( $order ) : '';
+		if ( $l ) {
+			/* translators: %s: window */
+			$t = sprintf( __( 'Our van will deliver on %s.', 'ember-core' ), $l );
+			echo $plain ? esc_html( $t ) . "\n" : '<p><strong>' . esc_html( $t ) . '</strong></p>';
+		}
+	}
+
+	/** @return list<array{order:int,slot:string,name:string,address:string,phone:string}> Driver run sheet for a date. */
+	public static function run_sheet( string $date ): array {
+		global $wpdb;
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT order_id, slot FROM {$wpdb->prefix}ec_delivery_slots WHERE delivery_date = %s ORDER BY slot", $date ), ARRAY_A );
+		$out  = array();
+		foreach ( (array) $rows as $r ) {
+			$o = wc_get_order( (int) $r['order_id'] );
+			if ( $o ) {
+				$out[] = array( 'order' => $o->get_id(), 'slot' => $r['slot'], 'name' => $o->get_formatted_shipping_full_name(), 'address' => wp_strip_all_tags( str_replace( '<br/>', ', ', (string) $o->get_formatted_shipping_address() ) ), 'phone' => $o->get_billing_phone() );
+			}
+		}
+		return $out;
+	}
+}
