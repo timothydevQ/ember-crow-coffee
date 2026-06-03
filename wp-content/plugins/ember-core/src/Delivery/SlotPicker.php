@@ -48,3 +48,21 @@ final class SlotPicker {
 		return $out;
 	}
 
+	public function field(): void {
+		if ( ! self::chosen_local() ) {
+			return;
+		}
+		$slots = $this->settings->slots()->available( $this->settings->now(), $this->booked() );
+		echo '<fieldset class="ec-slots"><legend>' . esc_html__( 'Choose a delivery window', 'ember-core' ) . '</legend>';
+		if ( ! $slots ) {
+			echo '<p>' . esc_html__( 'All delivery windows are full — please choose shipping or pickup.', 'ember-core' ) . '</p></fieldset>';
+			return;
+		}
+		echo '<div class="ec-slots__grid">';
+		foreach ( array_slice( $slots, 0, 8 ) as $i => $s ) {
+			$value = $s['date'] . '|' . $s['slot'];
+			printf(
+				'<label class="ec-slot"><input type="radio" name="ec_slot" value="%1$s" %2$s required><span class="ec-slot__day">%3$s</span><span class="ec-slot__time">%4$s–%5$s</span>%6$s</label>',
+				esc_attr( $value ),
+				checked( 0, $i, false ),
+				esc_html( wp_date( 'D M j', strtotime( $s['date'] ) ) ),
