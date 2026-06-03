@@ -66,3 +66,24 @@ final class SlotPicker {
 				esc_attr( $value ),
 				checked( 0, $i, false ),
 				esc_html( wp_date( 'D M j', strtotime( $s['date'] ) ) ),
+				esc_html( $s['start'] ),
+				esc_html( $s['end'] ),
+				$s['remaining'] <= 2 ? '<span class="ec-slot__left">' . esc_html( sprintf( /* translators: %d: count */ _n( '%d spot left', '%d spots left', $s['remaining'], 'ember-core' ), $s['remaining'] ) ) . '</span>' : ''
+			);
+		}
+		echo '</div></fieldset>';
+	}
+
+	/** @param array<string,mixed> $data */
+	public function validate( array $data, \WP_Error $errors ): void {
+		if ( ! self::chosen_local() ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the checkout nonce.
+		$raw = sanitize_text_field( wp_unslash( $_POST['ec_slot'] ?? '' ) );
+		[ $date, $slot ] = array_pad( explode( '|', $raw ), 2, '' );
+		if ( ! $this->settings->slots()->is_available( $date, $slot, $this->settings->now(), $this->booked() ) ) {
+			$errors->add( 'ec_slot', esc_html__( 'Please choose an available delivery window.', 'ember-core' ) );
+		}
+	}
+
