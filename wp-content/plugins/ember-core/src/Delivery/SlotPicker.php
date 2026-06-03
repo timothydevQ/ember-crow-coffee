@@ -19,3 +19,32 @@ final class SlotPicker {
 
 	public function __construct( private Settings $settings ) {}
 
+	public function register(): void {
+		add_action( 'woocommerce_review_order_before_payment', array( $this, 'field' ), 3 );
+		add_action( 'woocommerce_after_checkout_validation', array( $this, 'validate' ), 10, 2 );
+		add_action( 'woocommerce_checkout_order_processed', array( $this, 'book' ), 5, 3 );
+		add_action( 'woocommerce_order_status_cancelled', array( $this, 'release' ) );
+		add_action( 'woocommerce_admin_order_data_after_shipping_address', array( $this, 'admin' ) );
+		add_action( 'woocommerce_email_before_order_table', array( $this, 'email' ), 6, 3 );
+	}
+
+	private static function chosen_local(): bool {
+		foreach ( (array) WC()->session?->get( 'chosen_shipping_methods', array() ) as $m ) {
+			if ( str_starts_with( (string) $m, 'ember_local_delivery' ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** @return array<string,int> */
+	private function booked(): array {
+		global $wpdb;
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT delivery_date, slot, COUNT(*) n FROM {$wpdb->prefix}ec_delivery_slots WHERE delivery_date >= %s GROUP BY delivery_date, slot", wp_date( 'Y-m-d' ) ), ARRAY_A );
+		$out  = array();
+		foreach ( (array) $rows as $r ) {
+			$out[ $r['delivery_date'] . '|' . $r['slot'] ] = (int) $r['n'];
+		}
+		return $out;
+	}
+
