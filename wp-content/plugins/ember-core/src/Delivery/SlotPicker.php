@@ -114,3 +114,21 @@ final class SlotPicker {
 		$order->save();
 	}
 
+	public function release( int $order_id ): void {
+		global $wpdb;
+		$wpdb->delete( $wpdb->prefix . 'ec_delivery_slots', array( 'order_id' => $order_id ) );
+	}
+
+	private function label( \WC_Order $order ): string {
+		[ $date, $slot ] = array_pad( explode( '|', (string) $order->get_meta( '_ec_delivery' ) ), 2, '' );
+		$def             = ( (array) $this->settings->get( 'delivery_slots' ) )[ $slot ] ?? null;
+		return $date && $def ? wp_date( 'l, M j', strtotime( $date ) ) . ', ' . $def[0] . '–' . $def[1] : '';
+	}
+
+	public function admin( \WC_Order $order ): void {
+		$l = $this->label( $order );
+		if ( $l ) {
+			echo '<p><strong>🚐 ' . esc_html__( 'Van delivery:', 'ember-core' ) . '</strong> ' . esc_html( $l ) . '</p>';
+		}
+	}
+
