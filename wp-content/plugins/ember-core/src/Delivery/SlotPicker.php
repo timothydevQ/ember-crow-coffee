@@ -87,3 +87,30 @@ final class SlotPicker {
 		}
 	}
 
+	/**
+	 * @param int       $order_id
+	 * @param array     $posted
+	 * @param \WC_Order $order
+	 * @throws \Exception When the slot filled up a moment ago.
+	 */
+	public function book( $order_id, $posted, $order ): void {
+		global $wpdb;
+		if ( ! $order->has_shipping_method( 'ember_local_delivery' ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		[ $date, $slot ] = array_pad( explode( '|', sanitize_text_field( wp_unslash( $_POST['ec_slot'] ?? '' ) ) ), 2, '' );
+		$lock = 'ec_slot_' . md5( $date . $slot );
+		$wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $lock ) );
+		try {
+			if ( ! $this->settings->slots()->is_available( $date, $slot, $this->settings->now(), $this->booked() ) ) {
+				throw new \Exception( esc_html__( 'That delivery window just filled up. Please pick another.', 'ember-core' ) );
+			}
+			$wpdb->replace( $wpdb->prefix . 'ec_delivery_slots', array( 'order_id' => $order_id, 'delivery_date' => $date, 'slot' => $slot, 'created_at' => current_time( 'mysql', true ) ) );
+		} finally {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+		}
+		$order->update_meta_data( '_ec_delivery', $date . '|' . $slot );
+		$order->save();
+	}
+
