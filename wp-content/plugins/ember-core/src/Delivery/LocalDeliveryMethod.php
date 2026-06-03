@@ -35,3 +35,20 @@ class LocalDeliveryMethod extends \WC_Shipping_Method {
 		return in_array( substr( preg_replace( '/\D/', '', $zip ), 0, 5 ), array_map( 'strval', $allow ), true );
 	}
 
+	/** @param array<string,mixed> $package */
+	public function calculate_shipping( $package = array() ): void {
+		$settings = new Settings();
+		if ( ! self::zip_allowed( (string) ( $package['destination']['postcode'] ?? '' ), (array) $settings->get( 'delivery_zips' ) ) ) {
+			return;
+		}
+		$free = (float) ( $package['contents_cost'] ?? 0 ) >= (float) $settings->get( 'free_shipping_subtotal' );
+		$this->add_rate(
+			array(
+				'id'      => $this->get_rate_id(),
+				'label'   => $this->title . ( $free ? ' — ' . __( 'free', 'ember-core' ) : '' ),
+				'cost'    => $free ? 0 : (float) $this->get_option( 'cost', 4 ),
+				'package' => $package,
+			)
+		);
+	}
+}
