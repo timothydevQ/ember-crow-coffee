@@ -20,3 +20,23 @@ final class Optimizer {
 		add_filter( 'big_image_size_threshold', static fn() => 2048 );
 		add_filter( 'image_editor_output_format', static function ( array $f ): array {
 			if ( wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) ) ) {
+				$f['image/jpeg'] = 'image/webp';
+				$f['image/png']  = 'image/webp';
+			}
+			return $f;
+		} );
+		remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+		remove_action( 'wp_print_styles', 'print_emoji_styles' );
+	}
+
+	private function shop_context(): bool {
+		if ( ! function_exists( 'is_woocommerce' ) ) {
+			return false;
+		}
+		if ( is_woocommerce() || is_cart() || is_checkout() || is_account_page() ) {
+			return true;
+		}
+		$post = get_post();
+		return $post && ( has_shortcode( $post->post_content, 'ember_wholesale_application' ) || str_contains( (string) get_post_meta( $post->ID, '_elementor_data', true ), 'woocommerce' ) );
+	}
+
