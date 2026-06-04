@@ -37,3 +37,25 @@ final class Hardening {
 		add_action( 'woocommerce_register_post', array( $this, 'password_strength' ), 10, 3 );
 	}
 
+	public function headers(): void {
+		if ( headers_sent() ) {
+			return;
+		}
+		header( 'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(self "https://js.stripe.com")' );
+		header( "Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com https://www.paypal.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://api.stripe.com https://www.paypal.com; frame-src https://js.stripe.com https://hooks.stripe.com https://www.paypal.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'" );
+		if ( is_ssl() ) {
+			header( 'Strict-Transport-Security: max-age=31536000; includeSubDomains' );
+		}
+		if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) ) {
+			header( 'Cache-Control: no-store, private' );
+		}
+	}
+
+	public function password_strength( string $username, string $email, \WP_Error $errors ): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies the registration nonce.
+		$pw = (string) wp_unslash( $_POST['password'] ?? '' );
+		if ( '' !== $pw && ( strlen( $pw ) < 12 || ! preg_match( '/[A-Za-z]/', $pw ) || ! preg_match( '/\d/', $pw ) ) ) {
+			$errors->add( 'ec_weak_password', esc_html__( 'Please use at least 12 characters with letters and numbers.', 'ember-core' ) );
+		}
+	}
+}
