@@ -37,3 +37,18 @@ final class AuthLog {
 		return filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : '0.0.0.0';
 	}
 
+	public static function format( string $event, string $ip, string $user, string $via, int $time ): string {
+		// Strip anything that could forge a second log line or break the fail2ban regex.
+		$user = substr( preg_replace( '/[^\w.@+-]/', '_', $user ) ?? '', 0, 60 );
+		return sprintf( "%s ember-auth %s ip=%s user=\"%s\" via=%s\n", gmdate( 'c', $time ), $event, $ip, $user, preg_replace( '/\W/', '', $via ) );
+	}
+
+	private static function write( string $event, string $user, string $via ): void {
+		$file = defined( 'EMBER_AUTH_LOG' ) ? (string) EMBER_AUTH_LOG : '';
+		if ( '' === $file || ! is_writable( dirname( $file ) ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		@file_put_contents( $file, self::format( $event, self::client_ip(), $user, $via, time() ), FILE_APPEND | LOCK_EX );
+	}
+}
