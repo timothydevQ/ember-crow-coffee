@@ -48,3 +48,28 @@ final class SignedLink {
 		return is_array( $data ) && isset( $data['s'] ) && is_int( $data['s'] ) ? $data['s'] : null;
 	}
 
+	/**
+	 * @param int $current_version Bump the subscription's link version to revoke all outstanding links.
+	 * @return array{s:int,a:string,e:int,v:int}|null
+	 */
+	public function verify( string $token, int $now, int $current_version = 1 ): ?array {
+		$parts = explode( '.', $token );
+		if ( 2 !== count( $parts ) ) {
+			return null;
+		}
+		[ $payload, $sig ] = $parts;
+		$expected = self::b64( hash_hmac( 'sha256', $payload, $this->secret, true ) );
+		if ( ! hash_equals( $expected, $sig ) ) {
+			return null;
+		}
+		$json = self::unb64( $payload );
+		$data = false === $json ? null : json_decode( $json, true );
+		if ( ! is_array( $data ) || ! isset( $data['s'], $data['a'], $data['e'], $data['v'] ) ) {
+			return null;
+		}
+		if ( (int) $data['e'] < $now || (int) $data['v'] !== $current_version || ! in_array( $data['a'], self::ACTIONS, true ) ) {
+			return null;
+		}
+		return array( 's' => (int) $data['s'], 'a' => (string) $data['a'], 'e' => (int) $data['e'], 'v' => (int) $data['v'] );
+	}
+}
