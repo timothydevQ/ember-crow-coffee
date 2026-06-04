@@ -17,3 +17,23 @@ defined( 'ABSPATH' ) || exit;
 
 final class AuthLog {
 
+	public function register(): void {
+		add_action( 'wp_login_failed', array( $this, 'failed' ), 10, 1 );
+		add_action( 'xmlrpc_call', static fn() => self::write( 'xmlrpc', '-', 'xmlrpc' ) );
+	}
+
+	public function failed( string $username ): void {
+		$via = isset( $_POST['woocommerce-login-nonce'] ) ? 'my-account' : 'wp-login'; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- read-only classification
+		self::write( 'fail', $username, $via );
+	}
+
+	/**
+	 * Real client IP. Trusted only because nginx on the VPS sets REMOTE_ADDR from CF-Connecting-IP
+	 * exclusively for Cloudflare's address ranges (real_ip_from), and the firewall drops
+	 * everything that isn't Cloudflare.
+	 */
+	public static function client_ip(): string {
+		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		return filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : '0.0.0.0';
+	}
+
