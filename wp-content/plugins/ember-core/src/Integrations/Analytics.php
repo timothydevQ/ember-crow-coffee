@@ -56,3 +56,22 @@ final class Analytics {
 				$subs[] = (int) $i->get_meta( '_ec_sub_weeks' );
 			}
 		}
+		$this->events[] = array( 'purchase', array( 'transaction_id' => $o->get_order_number(), 'currency' => $o->get_currency(), 'value' => (float) $o->get_total(), 'shipping' => (float) $o->get_shipping_total(), 'items' => $items ) );
+		foreach ( $subs as $weeks ) {
+			$this->events[] = array( 'subscription_started', array( 'interval_weeks' => $weeks, 'value' => (float) $o->get_total() ) );
+		}
+		$o->update_meta_data( '_ec_tracked', time() );
+		$o->save();
+	}
+
+	public function flush(): void {
+		if ( ! $this->events ) {
+			return;
+		}
+		echo '<script>(function(){var q=' . wp_json_encode( $this->events ) . ';q.forEach(function(e){'
+			. 'if(window.zaraz&&zaraz.ecommerce&&["view_item","begin_checkout","purchase"].indexOf(e[0])>-1){zaraz.ecommerce({view_item:"Product Viewed",begin_checkout:"Checkout Started",purchase:"Order Completed"}[e[0]],e[1]);}'
+			. 'else if(window.zaraz){zaraz.track(e[0],e[1]);}'
+			. 'else{(window.dataLayer=window.dataLayer||[]).push({ecommerce:null});dataLayer.push({event:e[0],ecommerce:e[1]});}'
+			. '});})();</script>' . "\n";
+	}
+}
