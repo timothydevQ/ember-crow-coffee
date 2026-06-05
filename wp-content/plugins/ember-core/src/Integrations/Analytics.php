@@ -36,3 +36,23 @@ final class Analytics {
 		}
 	}
 
+	public function begin_checkout(): void {
+		$this->events[] = array( 'begin_checkout', array( 'currency' => get_woocommerce_currency(), 'value' => (float) WC()->cart->get_total( 'edit' ) ) );
+	}
+
+	public function purchase( int $order_id ): void {
+		$o = wc_get_order( $order_id );
+		if ( ! $o || $o->get_meta( '_ec_tracked' ) ) {
+			return;
+		}
+		$items = array();
+		$subs  = array();
+		foreach ( $o->get_items() as $i ) {
+			/** @var \WC_Order_Item_Product $i */
+			if ( $i->get_product() ) {
+				$items[] = self::item( $i->get_product(), (int) $i->get_quantity(), (float) $o->get_item_subtotal( $i, false, true ) );
+			}
+			if ( $i->get_meta( '_ec_sub_weeks' ) ) {
+				$subs[] = (int) $i->get_meta( '_ec_sub_weeks' );
+			}
+		}
