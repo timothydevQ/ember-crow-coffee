@@ -115,3 +115,26 @@ final class Commands {
 		$c( 'Plugin installs disabled', ! $prod || ( defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS ), '', $prod );
 		$c( 'Link secret set', defined( 'EMBER_LINK_SECRET' ) && strlen( (string) EMBER_LINK_SECRET ) >= 32, 'signed email links', $prod );
 		$c( 'Auth log writable (fail2ban)', defined( 'EMBER_AUTH_LOG' ) && is_writable( dirname( (string) EMBER_AUTH_LOG ) ), (string) ( defined( 'EMBER_AUTH_LOG' ) ? EMBER_AUTH_LOG : '' ), false );
+		$c( 'Real cron', defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON, 'systemd timer runs due actions', false );
+		$c( 'Object cache', wp_using_ext_object_cache(), '', false );
+		$c( 'Renewal job scheduled', function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( 'ember_run_renewals' ) );
+		$c( 'Cloudflare purge', CloudflarePurge::configured(), '', false );
+		$counts = $this->subs->counts();
+		$c( 'Subscriptions', true, sprintf( 'active=%d paused=%d past_due=%d', $counts['active'], $counts['paused'], $counts['past_due'] ) );
+		$c( 'Next roast', true, $this->settings->roasts()->next_roast( $this->settings->now() )->format( 'D Y-m-d' ) );
+		\WP_CLI\Utils\format_items( 'table', $rows, array( 'check', 'status', 'detail' ) );
+		$fails = count( array_filter( $rows, static fn( $r ) => 'FAIL' === $r['status'] ) );
+		$fails ? \WP_CLI::error( "{$fails} critical check(s) failed." ) : \WP_CLI::success( 'Audit passed.' );
+	}
+
+	/**
+	 * Purge Cloudflare (all, or given URLs).
+	 *
+	 * [<url>...]
+	 * : URLs.
+	 */
+	public function purge( array $args ): void {
+		CloudflarePurge::configured() ? CloudflarePurge::purge( $args ?: null ) : \WP_CLI::error( 'Cloudflare not configured.' );
+		\WP_CLI::success( 'Purged.' );
+	}
+}
