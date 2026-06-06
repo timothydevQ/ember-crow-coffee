@@ -1,0 +1,24 @@
+/* Ember Core components. Colours come from the theme's tokens when present (Ember Elementor
+   theme), with stand-alone fallbacks so the plugin still reads well under another theme. */
+:root {
+  --ec-text: var(--ember-text, #1f1a15);
+  --ec-muted: var(--ember-muted, #6e5d50);
+  --ec-surface: var(--ember-bg-raised, #ffffff);
+  --ec-well: var(--ember-bg, #f7f1e8);
+  --ec-line: var(--ember-line-strong, #d9cdbd);
+  --ec-accent: var(--ember-accent, #b4521f);
+  --ec-accent-ink: var(--ember-accent-ink, #ffffff);
+  --ec-ok: var(--ember-ok, #2f6b3a);
+  --ec-danger: var(--ember-danger, #9b2c1c);
+  --ec-mono: var(--ember-mono, ui-monospace, Consolas, monospace);
+  --ec-radius: var(--ember-radius, 4px);
+}
+
+/* Subscribe & save: two bordered rows, the selected one outlined in the accent */
+.ec-purchase { display: grid; gap: 0; width: 100%; margin: 0 0 1.25rem; padding: 0; border: 0; }
+.ec-purchase__opt {
+  display: flex;
+  gap: .8rem;
+  align-items: flex-start;
+  margin: 0 0 -1px;
+  padding: 1rem 1.1rem;
