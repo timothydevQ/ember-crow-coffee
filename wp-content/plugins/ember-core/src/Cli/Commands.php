@@ -45,3 +45,25 @@ final class Commands {
 		\WP_CLI\Utils\format_items( $assoc['format'] ?? 'table', $rows, array( 'coffee', 'bags', 'green_g', 'batches', 'grind' ) );
 	}
 
+	/**
+	 * Subscription renewals.
+	 *
+	 * ## OPTIONS
+	 * <action>
+	 * : run | reminders | stats
+	 */
+	public function renewals( array $args ): void {
+		$r = new Renewals( $this->settings, $this->subs );
+		switch ( $args[0] ?? 'stats' ) {
+			case 'run':
+				$s = $r->run();
+				\WP_CLI::success( sprintf( 'renewed=%d pending_payment=%d failed=%d', $s['renewed'], $s['pending'], $s['failed'] ) );
+				break;
+			case 'reminders':
+				\WP_CLI::success( $r->send_reminders() . ' reminder(s) sent.' );
+				break;
+			default:
+				\WP_CLI\Utils\format_items( 'table', array( $this->subs->counts() ), array_keys( $this->subs->counts() ) );
+		}
+	}
+
