@@ -67,3 +67,25 @@ final class Commands {
 		}
 	}
 
+	/**
+	 * Wholesale accounts.
+	 *
+	 * ## OPTIONS
+	 * <action>
+	 * : approve
+	 *
+	 * <user>
+	 * : User ID, login or email.
+	 *
+	 * [--credit=<amount>]
+	 * : Credit limit. Default 2000.
+	 */
+	public function wholesale( array $args, array $assoc ): void {
+		$user = get_user_by( is_numeric( $args[1] ?? '' ) ? 'id' : ( is_email( $args[1] ?? '' ) ? 'email' : 'login' ), $args[1] ?? '' );
+		if ( 'approve' !== ( $args[0] ?? '' ) || ! $user ) {
+			\WP_CLI::error( 'Usage: wp ember wholesale approve <user> [--credit=2000]' );
+		}
+		Accounts::approve( $user->ID, (float) ( $assoc['credit'] ?? $this->settings->get( 'wholesale_credit_limit' ) ) );
+		\WP_CLI::success( "{$user->user_login} approved for wholesale." );
+	}
+
