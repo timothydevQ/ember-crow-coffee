@@ -68,3 +68,30 @@
 .ec-credit { font-family: var(--ec-mono); font-weight: 600; }
 @media (max-width: 639px) { .ec-ws-form { grid-template-columns: 1fr; } }
 
+/* My Account → Coffee subscriptions */
+.ec-sub { margin: 0 0 1rem; padding: 1.25rem 1.5rem; border: 1px solid var(--ember-line, var(--ec-line)); background: var(--ec-surface); }
+.ec-sub__head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .75rem; }
+.ec-sub__head h3 { margin: 0; font-size: 1.15rem; }
+.ec-sub__badge { padding: .25rem .6rem; border: 1px solid var(--ec-line); font-family: var(--ec-mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; }
+.ec-sub--active .ec-sub__badge { border-color: var(--ec-ok); color: var(--ec-ok); }
+.ec-sub--past_due .ec-sub__badge { border-color: var(--ec-danger); color: var(--ec-danger); }
+.ec-sub__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.ec-sub__actions .button { min-height: 44px !important; padding: 0 1rem !important; font-size: .8rem !important; }
+.ec-sub details { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--ember-line, var(--ec-line)); }
+.ec-sub summary { cursor: pointer; font-weight: 600; color: var(--ec-accent); }
+.ec-danger { border-color: var(--ec-danger) !important; background: transparent !important; color: var(--ec-danger) !important; }
+.ec-danger:hover { background: var(--ec-danger) !important; color: var(--ec-accent-ink) !important; }
+
+/* Brew calculator: a single bordered instrument row */
+.ec-brew { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 1.5rem 0; border: 1px solid var(--ec-line); background: var(--ec-surface); }
+.ec-brew label { display: grid; gap: .4rem; margin: 0; padding: 1rem 1.1rem; border-right: 1px solid var(--ec-line); font-family: var(--ec-mono); font-size: .7rem; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--ec-muted); }
+.ec-brew label:nth-of-type(3) { border-right: 0; }
+.ec-brew input, .ec-brew select { width: 100%; min-height: 0 !important; padding: .15rem 0 !important; border: 0 !important; background-color: transparent !important; box-shadow: none !important; color: var(--ec-text); font-family: var(--ember-sans, inherit); font-size: 1.35rem !important; font-weight: 650; letter-spacing: 0; text-transform: none; }
+.ec-brew select { background-position: right 0 center !important; padding-right: 1.5rem !important; }
+.ec-brew input:focus, .ec-brew select:focus { color: var(--ec-accent); }
+.ec-brew__ratio { grid-column: 1 / -1; display: block; padding: .9rem 1.1rem; border-top: 1px solid var(--ec-line); font-family: var(--ec-mono); font-size: .9rem; color: var(--ec-accent); }
+@media (max-width: 559px) {
+  .ec-brew { grid-template-columns: 1fr; }
+  .ec-brew label { border-right: 0; border-bottom: 1px solid var(--ec-line); }
+  .ec-brew__ratio { border-top: 0; }
+}
