@@ -31,3 +31,31 @@ final class CloudflarePurge {
 		add_action( self::HOOK, array( self::class, 'purge' ) );
 	}
 
+	public function collect( int $product_id ): void {
+		$p = wc_get_product( $product_id );
+		if ( ! $p ) {
+			return;
+		}
+		$id = $p->get_parent_id() ?: $p->get_id();
+		foreach ( array( get_permalink( $id ), home_url( '/' ), wc_get_page_permalink( 'shop' ) ) as $u ) {
+			if ( $u ) {
+				$this->urls[ $u ] = true;
+			}
+		}
+		foreach ( (array) wp_get_post_terms( $id, 'product_cat', array( 'fields' => 'ids' ) ) as $t ) {
+			$l = get_term_link( (int) $t, 'product_cat' );
+			if ( ! is_wp_error( $l ) ) {
+				$this->urls[ $l ] = true;
+			}
+		}
+	}
+
+	public function dispatch(): void {
+		if ( $this->urls && function_exists( 'as_enqueue_async_action' ) ) {
+			foreach ( array_chunk( array_keys( $this->urls ), 30 ) as $chunk ) {
+				as_enqueue_async_action( self::HOOK, array( 'urls' => $chunk ), 'ember' );
+			}
+			$this->urls = array();
+		}
+	}
+
