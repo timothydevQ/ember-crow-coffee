@@ -89,3 +89,29 @@ final class Commands {
 		\WP_CLI::success( "{$user->user_login} approved for wholesale." );
 	}
 
+	/**
+	 * Driver run sheet for local van deliveries.
+	 *
+	 * [--date=<Y-m-d>]
+	 * : Delivery date (default: today).
+	 */
+	public function deliveries( array $args, array $assoc ): void {
+		$rows = SlotPicker::run_sheet( $assoc['date'] ?? wp_date( 'Y-m-d' ) );
+		$rows ? \WP_CLI\Utils\format_items( 'table', $rows, array( 'slot', 'order', 'name', 'address', 'phone' ) ) : \WP_CLI::log( 'No deliveries.' );
+	}
+
+	/**
+	 * Ops audit — non-zero exit on critical failures.
+	 */
+	public function audit(): void {
+		$prod = 'production' === wp_get_environment_type();
+		$rows = array();
+		$c    = static function ( string $n, bool $ok, string $d = '', bool $crit = true ) use ( &$rows ): void {
+			$rows[] = array( 'check' => $n, 'status' => $ok ? 'ok' : ( $crit ? 'FAIL' : 'warn' ), 'detail' => $d );
+		};
+		$c( 'HTTPS', str_starts_with( home_url(), 'https://' ), home_url(), $prod );
+		$c( 'WP_DEBUG off', ! ( $prod && WP_DEBUG ) );
+		$c( 'File editing disabled', defined( 'DISALLOW_FILE_EDIT' ) && DISALLOW_FILE_EDIT );
+		$c( 'Plugin installs disabled', ! $prod || ( defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS ), '', $prod );
+		$c( 'Link secret set', defined( 'EMBER_LINK_SECRET' ) && strlen( (string) EMBER_LINK_SECRET ) >= 32, 'signed email links', $prod );
+		$c( 'Auth log writable (fail2ban)', defined( 'EMBER_AUTH_LOG' ) && is_writable( dirname( (string) EMBER_AUTH_LOG ) ), (string) ( defined( 'EMBER_AUTH_LOG' ) ? EMBER_AUTH_LOG : '' ), false );
