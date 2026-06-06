@@ -59,3 +59,19 @@ final class CloudflarePurge {
 		}
 	}
 
+	/** @param list<string>|null $urls null = everything */
+	public static function purge( ?array $urls = null ): bool {
+		$res = wp_remote_post(
+			'https://api.cloudflare.com/client/v4/zones/' . rawurlencode( EMBER_CF_ZONE_ID ) . '/purge_cache',
+			array(
+				'timeout' => 15,
+				'headers' => array( 'Authorization' => 'Bearer ' . EMBER_CF_API_TOKEN, 'Content-Type' => 'application/json' ),
+				'body'    => wp_json_encode( null === $urls ? array( 'purge_everything' => true ) : array( 'files' => array_values( $urls ) ) ),
+			)
+		);
+		if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+			throw new \RuntimeException( 'Cloudflare purge failed' );
+		}
+		return true;
+	}
+}
