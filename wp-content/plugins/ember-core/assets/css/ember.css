@@ -22,3 +22,25 @@
   align-items: flex-start;
   margin: 0 0 -1px;
   padding: 1rem 1.1rem;
+  border: 1px solid var(--ec-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ec-text);
+  cursor: pointer;
+  font-weight: 600;
+}
+.ec-purchase__opt:has(input:checked) { position: relative; z-index: 1; border-color: var(--ec-accent); background: var(--ec-surface); }
+.ec-purchase__opt input { flex: none; margin-top: .15rem; accent-color: var(--ec-accent); }
+.ec-purchase__opt small { display: block; margin-top: .2rem; font-weight: 400; font-size: .85rem; color: var(--ec-muted); }
+.ec-purchase__interval { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; margin-top: .75rem; padding: 0; }
+.ec-purchase__interval select { min-height: 44px; }
+.ec-purchase__saving { flex-basis: 100%; margin: 0; font-family: var(--ec-mono); font-size: .78rem; letter-spacing: .02em; color: var(--ec-accent); }
+
+/* Roast + freshness messaging */
+.ec-roast-note { margin: 1.25rem 0 0; padding: .9rem 1rem; border: 1px solid var(--ec-line); border-left: 3px solid var(--ec-accent); background: var(--ec-surface); font-size: .92rem; }
+.ec-roast-note strong { color: var(--ec-text); }
+.ec-servings { margin: .75rem 0 1.75rem; font-family: var(--ec-mono); font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--ec-muted); }
+.ec-freshness { font-weight: 600; }
+.ec-freshness--peak { color: var(--ec-ok); }
+.ec-freshness--resting { color: var(--ec-accent); }
+
