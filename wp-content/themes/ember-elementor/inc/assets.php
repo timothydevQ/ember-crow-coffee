@@ -38,3 +38,23 @@ add_action(
 					'roastDays'  => array_map( 'intval', (array) ( $cfg['roast_days'] ?? array( 1, 4 ) ) ),
 					'cutoffHour' => (int) ( $cfg['roast_cutoff_hour'] ?? 20 ),
 					'closed'     => array_values( (array) ( $cfg['closed_dates'] ?? array() ) ),
+					'timezone'   => wp_timezone_string(),
+				)
+			);
+		}
+	},
+	20
+);
+
+add_filter( 'elementor/frontend/print_google_fonts', '__return_false' );
+
+// Preload the two self-hosted variable fonts (both are used above the fold on every page).
+add_action(
+	'wp_head',
+	static function (): void {
+		foreach ( array( 'archivo-var.woff2', 'jetbrains-mono-var.woff2' ) as $font ) {
+			printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . PHP_EOL, esc_url( EMBER_THEME_URI . '/assets/fonts/' . $font ) );
+		}
+	},
+	3
+);
