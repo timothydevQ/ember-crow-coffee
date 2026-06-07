@@ -62,3 +62,30 @@ add_action(
 	2
 );
 
+/**
+ * Responsive <img> (srcset + sizes) for a homepage image seeded by scripts/catalog/seed.php
+ * (option `ember_site_images`), or '' if it is missing.
+ *
+ * @param array<string,string> $attr Extra attributes: class, alt, sizes, loading, fetchpriority.
+ */
+function ember_site_image_tag( string $name, array $attr = array() ): string {
+	$ids = (array) get_option( 'ember_site_images', array() );
+	if ( empty( $ids[ $name ] ) ) {
+		return '';
+	}
+	$attr = array_merge( array( 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async' ), $attr );
+	return (string) wp_get_attachment_image( (int) $ids[ $name ], 'full', false, $attr );
+}
+
+/** Store settings the storefront copy quotes (so marketing text never drifts from the rules). */
+function ember_setting( string $key, mixed $default = null ): mixed {
+	$cfg = (array) get_option( 'ember_core', array() );
+	return $cfg[ $key ] ?? $default;
+}
+
+/** "Monday & Thursday" from the configured ISO weekdays. */
+function ember_roast_days_label(): string {
+	$names = array( 1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday' );
+	$days  = array_map( static fn( $d ) => $names[ (int) $d ] ?? '', (array) ember_setting( 'roast_days', array( 1, 4 ) ) );
+	return implode( ' & ', array_filter( $days ) );
+}
