@@ -44,3 +44,21 @@ add_filter( 'hello_elementor_header_footer', '__return_true' );
 add_filter( 'hello_elementor_enqueue_theme_style', '__return_false' );
 add_action( 'wp_enqueue_scripts', static fn() => wp_dequeue_style( 'hello-elementor-header-footer' ), 20 );
 
+// The homepage renders its own hero, and shop pages render their own header.
+add_filter( 'hello_elementor_page_title', static fn( bool $show ): bool => $show && ! is_front_page() && ! ( function_exists( 'is_woocommerce' ) && is_woocommerce() ), 20 );
+
+// Dark UI: tell the browser so native controls (scrollbars, date pickers) match.
+add_action( 'wp_head', static fn() => print( '<meta name="color-scheme" content="dark">' . "\n" . '<meta name="theme-color" content="#12100e">' . "\n" ), 1 );
+
+// Favicon: the ember mark, unless a Site Icon has been set in the Customizer.
+add_action(
+	'wp_head',
+	static function (): void {
+		if ( has_site_icon() ) {
+			return;
+		}
+		printf( '<link rel="icon" href="%s" type="image/svg+xml">' . "\n", esc_url( EMBER_THEME_URI . '/assets/icons/favicon.svg' ) );
+	},
+	2
+);
+
