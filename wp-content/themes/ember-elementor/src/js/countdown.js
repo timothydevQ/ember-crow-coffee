@@ -16,3 +16,20 @@ function partsIn(date, timeZone) {
 
 const ymd = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
+/** Calendar math on a UTC "date-only" so DST never shifts a day. */
+function addDays({ y, m, d }, n) {
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), dow: ((t.getUTCDay() + 6) % 7) + 1 };
+}
+
+/** Epoch ms of a wall-clock time in `timeZone` (iterative offset correction). */
+function zonedToEpoch({ y, m, d }, hour, timeZone) {
+  let guess = Date.UTC(y, m - 1, d, hour);
+  for (let i = 0; i < 2; i++) {
+    const p = partsIn(new Date(guess), timeZone);
+    const asUtc = Date.UTC(p.y, p.m - 1, p.d, p.h);
+    guess += Date.UTC(y, m - 1, d, hour) - asUtc;
+  }
+  return guess;
+}
+
