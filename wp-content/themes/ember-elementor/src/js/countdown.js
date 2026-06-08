@@ -33,3 +33,25 @@ function zonedToEpoch({ y, m, d }, hour, timeZone) {
   return guess;
 }
 
+export function nextRoast(now, { roastDays, cutoffHour, closed = [], timezone }) {
+  const local = partsIn(now, timezone);
+  let day = addDays(local, local.h < cutoffHour ? 1 : 2);
+  for (let i = 0; i < 30; i++) {
+    if (roastDays.includes(day.dow) && !closed.includes(ymd(day.y, day.m, day.d))) {
+      const before = addDays(day, -1);
+      return { day, cutoff: zonedToEpoch(before, cutoffHour, timezone) };
+    }
+    day = addDays(day, 1);
+  }
+  return null;
+}
+
+export function initCountdown(cfg) {
+  const targets = document.querySelectorAll('[data-ec-countdown]');
+  if (!targets.length || !cfg.roastDays || !cfg.timezone) return;
+
+  const weekday = (day, style = 'long') =>
+    new Date(Date.UTC(day.y, day.m - 1, day.d, 12)).toLocaleDateString(undefined, { weekday: style, timeZone: 'UTC' });
+  const cutoffLabel = (epoch) =>
+    new Date(epoch).toLocaleString(undefined, { weekday: 'long', hour: 'numeric', timeZone: cfg.timezone });
+
