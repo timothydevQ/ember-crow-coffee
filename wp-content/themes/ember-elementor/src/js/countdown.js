@@ -55,3 +55,28 @@ export function initCountdown(cfg) {
   const cutoffLabel = (epoch) =>
     new Date(epoch).toLocaleString(undefined, { weekday: 'long', hour: 'numeric', timeZone: cfg.timezone });
 
+  // Fill whichever slots a target provides: full sentence, compact header form, day, clock, deadline.
+  const render = () => {
+    const r = nextRoast(new Date(), cfg);
+    if (!r) return;
+    const left = r.cutoff - Date.now();
+    const h = Math.floor(left / 3.6e6);
+    const m = Math.floor((left % 3.6e6) / 6e4);
+    const when = h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h` : `${h}h ${m}m`;
+    const slots = {
+      text: `Next roast ${weekday(r.day)} — order in ${when} to make it.`,
+      short: `Next roast ${weekday(r.day, 'short')} · ${when} to order`,
+      day: weekday(r.day),
+      clock: when,
+      deadline: `Order by ${cutoffLabel(r.cutoff)}`,
+    };
+    targets.forEach((t) => {
+      for (const [slot, value] of Object.entries(slots)) {
+        const el = t.querySelector(`[data-ec-countdown-${slot}]`);
+        if (el) el.textContent = value;
+      }
+    });
+  };
+  render();
+  setInterval(render, 30000);
+}
