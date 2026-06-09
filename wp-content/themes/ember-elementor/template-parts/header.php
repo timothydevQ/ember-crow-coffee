@@ -27,3 +27,20 @@ $ember_fallback_nav = static function (): void {
 			<span class="ec-brand__name"><?php esc_html_e( 'Ember & Crow', 'ember-elementor' ); ?></span>
 		</a>
 
+		<nav class="ec-nav" id="ec-nav" aria-label="<?php esc_attr_e( 'Primary', 'ember-elementor' ); ?>" data-ec-nav>
+			<?php
+			if ( has_nav_menu( 'ember-primary' ) ) {
+				wp_nav_menu(
+					array(
+						'theme_location' => 'ember-primary',
+						'container'      => false,
+						'menu_class'     => 'ec-nav__list',
+						'depth'          => 1,
+					)
+				);
+			} else {
+				$ember_fallback_nav();
+			}
+			?>
+		</nav>
+
