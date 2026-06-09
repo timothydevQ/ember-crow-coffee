@@ -44,3 +44,24 @@ $ember_fallback_nav = static function (): void {
 			?>
 		</nav>
 
+		<div class="ec-header__tools">
+			<p class="ec-status" data-ec-countdown>
+				<span class="ec-status__dot" aria-hidden="true"></span>
+				<span class="ec-status__text" data-ec-countdown-short>
+					<?php
+					/* translators: %s: roast days, e.g. "Monday & Thursday" */
+					echo esc_html( sprintf( __( 'Roasting %s', 'ember-elementor' ), ember_roast_days_label() ) );
+					?>
+				</span>
+			</p>
+			<?php if ( function_exists( 'wc_get_account_endpoint_url' ) ) : ?>
+				<a class="ec-header__link" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>"><?php is_user_logged_in() ? esc_html_e( 'Account', 'ember-elementor' ) : esc_html_e( 'Sign in', 'ember-elementor' ); ?></a>
+			<?php endif; ?>
+			<?php echo function_exists( 'ember_cart_link' ) ? ember_cart_link() : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?>
+			<button class="ec-menu-toggle" type="button" aria-expanded="false" aria-controls="ec-nav" data-ec-menu-toggle>
+				<span class="ec-menu-toggle__bars" aria-hidden="true"></span>
+				<span class="screen-reader-text"><?php esc_html_e( 'Menu', 'ember-elementor' ); ?></span>
+			</button>
+		</div>
+	</div>
+</header>
