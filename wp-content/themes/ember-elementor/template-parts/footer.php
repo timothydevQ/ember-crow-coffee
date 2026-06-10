@@ -55,3 +55,22 @@ $ember_menu = static function ( string $location ): void {
 					$ember_cutoff = (int) ember_setting( 'roast_cutoff_hour', 20 );
 					/* translators: %s: time, e.g. 8 pm */
 					echo esc_html( sprintf( __( '%s the night before', 'ember-elementor' ), gmdate( 'g a', gmmktime( $ember_cutoff, 0, 0 ) ) ) );
+					?>
+				</dd></div>
+				<div><dt><?php esc_html_e( 'Free shipping', 'ember-elementor' ); ?></dt><dd>
+					<?php
+					/* translators: %s: amount */
+					echo esc_html( sprintf( __( 'Over %s, and on every subscription', 'ember-elementor' ), wp_strip_all_tags( wc_price( (float) ember_setting( 'free_shipping_subtotal', 45 ), array( 'decimals' => 0 ) ) ) ) );
+					?>
+				</dd></div>
+			</dl>
+		</div>
+	</div>
+
+	<p class="ec-footer__wordmark" aria-hidden="true">Ember&nbsp;&amp;&nbsp;Crow</p>
+
+	<div class="ec-footer__base">
+		<p>&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> <?php esc_html_e( 'Ember & Crow Coffee Roasters. A fictional store built as a portfolio project.', 'ember-elementor' ); ?></p>
+		<p><?php esc_html_e( 'Photography: Pexels contributors', 'ember-elementor' ); ?></p>
+	</div>
+</footer>
