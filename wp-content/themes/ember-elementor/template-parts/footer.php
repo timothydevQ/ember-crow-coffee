@@ -36,3 +36,22 @@ $ember_menu = static function ( string $location ): void {
 			</address>
 		</div>
 
+		<div class="ec-footer__col">
+			<p class="ec-kicker"><?php esc_html_e( 'Shop', 'ember-elementor' ); ?></p>
+			<?php $ember_menu( 'ember-footer-shop' ); ?>
+		</div>
+
+		<div class="ec-footer__col">
+			<p class="ec-kicker"><?php esc_html_e( 'Help', 'ember-elementor' ); ?></p>
+			<?php $ember_menu( 'ember-footer-help' ); ?>
+		</div>
+
+		<div class="ec-footer__col">
+			<p class="ec-kicker"><?php esc_html_e( 'Roast calendar', 'ember-elementor' ); ?></p>
+			<dl class="ec-footer__facts">
+				<div><dt><?php esc_html_e( 'Roast', 'ember-elementor' ); ?></dt><dd><?php echo esc_html( ember_roast_days_label() ); ?></dd></div>
+				<div><dt><?php esc_html_e( 'Order by', 'ember-elementor' ); ?></dt><dd>
+					<?php
+					$ember_cutoff = (int) ember_setting( 'roast_cutoff_hour', 20 );
+					/* translators: %s: time, e.g. 8 pm */
+					echo esc_html( sprintf( __( '%s the night before', 'ember-elementor' ), gmdate( 'g a', gmmktime( $ember_cutoff, 0, 0 ) ) ) );
