@@ -100,3 +100,25 @@ body {
 }
 ::selection { background: var(--ember-accent); color: var(--ember-accent-ink); }
 
+h1, h2, h3, h4, h5, h6 { color: var(--ember-text); font-family: var(--ember-sans); font-weight: 650; line-height: 1.15; letter-spacing: -.01em; margin: 0 0 .6em; }
+p { margin: 0 0 1em; }
+a { color: var(--ember-text); text-decoration-color: var(--ember-line-strong); text-decoration-thickness: 1px; text-underline-offset: .2em; transition: color var(--ember-ease), text-decoration-color var(--ember-ease); }
+a:hover { color: var(--ember-accent); text-decoration-color: currentColor; }
+img { max-width: 100%; height: auto; display: block; }
+hr { border: 0; border-top: 1px solid var(--ember-line); margin: 2rem 0; }
+strong, b { font-weight: 650; }
+
+:focus-visible,
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible { outline: 2px solid var(--ember-accent); outline-offset: 3px; box-shadow: none; }
+/* Notices receive programmatic focus for screen readers; they are not controls. */
+[tabindex="-1"]:focus { outline: none; }
+
+/* Tables: undo Hello's cell borders and zebra striping */
+table td, table th { border: 0; }
+table tbody > tr:nth-child(odd) > td, table tbody > tr:nth-child(odd) > th,
+table tbody tr:hover > td, table tbody tr:hover > th { background-color: transparent; }
+
+.screen-reader-text { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip-link:focus { position: fixed !important; top: .75rem; left: .75rem; z-index: 1000; width: auto; height: auto; clip: auto; padding: .75rem 1rem; background: var(--ember-accent); color: var(--ember-accent-ink); font-weight: 650; }
+
