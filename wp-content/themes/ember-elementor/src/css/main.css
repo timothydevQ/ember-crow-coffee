@@ -71,3 +71,32 @@
   --ember-radius: 2px;
   --ember-ease: 200ms cubic-bezier(.2, .7, .3, 1);
 
+  /* WooCommerce form variables (checkout fields, order notes, select2) */
+  --wc-form-color-background: var(--ember-bg-raised);
+  --wc-form-color-text: var(--ember-text);
+  --wc-form-border-color: var(--ember-line-strong);
+  --wc-form-border-radius: var(--ember-radius);
+  --wc-form-border-width: 1px;
+
+  /* Legacy aliases read by ember-core and older Elementor widgets */
+  --ember-roast: var(--ember-text);
+  --ember-copper: var(--ember-accent);
+  --ember-cream: var(--ember-bg-raised);
+}
+
+/* ---------- Base ---------- */
+
+html { scroll-padding-top: calc(var(--ember-header-h) + 1rem); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--ember-bg);
+  color: var(--ember-text);
+  font-family: var(--ember-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--ember-accent); color: var(--ember-accent-ink); }
+
