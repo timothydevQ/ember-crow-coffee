@@ -144,3 +144,35 @@ table tbody tr:hover > td, table tbody tr:hover > th { background-color: transpa
 
 /* ---------- Buttons ---------- */
 
+.ec-btn,
+.woocommerce .button, .woocommerce a.button, .woocommerce button.button, .woocommerce input.button,
+.woocommerce #respond input#submit, .woocommerce .button.alt, .woocommerce a.button.alt, .woocommerce button.button.alt,
+.woocommerce #place_order, .ec-ws-form .button, .wp-element-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 52px;
+  padding: 0 1.6rem;
+  border: 1px solid var(--ember-line-strong);
+  border-radius: var(--ember-radius);
+  background: transparent;
+  color: var(--ember-text);
+  font-family: var(--ember-sans);
+  font-size: .9rem;
+  font-stretch: 85%;
+  font-weight: 700;
+  letter-spacing: .06em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--ember-ease), border-color var(--ember-ease), color var(--ember-ease);
+}
+.ec-btn:hover,
+.woocommerce .button:hover, .woocommerce a.button:hover, .woocommerce button.button:hover, .woocommerce input.button:hover {
+  border-color: var(--ember-text);
+  background: transparent;
+  color: var(--ember-text);
+}
+
