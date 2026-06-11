@@ -1,0 +1,29 @@
+/* ==========================================================================
+   Ember & Crow — design tokens, layout, WooCommerce and Elementor styles.
+
+   Direction: a roaster's spec sheet at night. Espresso-black page, warm paper text,
+   one ember accent used sparingly, square corners and hairline rules, condensed
+   Archivo for display type and JetBrains Mono for the small "label" text
+   (origin, process, roast date). The ember-core plugin stylesheet reads the same tokens.
+
+   Hello Elementor's reset.css loads first; its theme.css and header-footer.css are
+   disabled (inc/setup.php). WooCommerce's own CSS is not loaded on non-shop pages
+   (ember-core Optimizer), so product cards are styled completely here.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("../../assets/fonts/archivo-var.woff2") format("woff2-variations"), url("../../assets/fonts/archivo-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../../assets/fonts/jetbrains-mono-var.woff2") format("woff2-variations"), url("../../assets/fonts/jetbrains-mono-var.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
