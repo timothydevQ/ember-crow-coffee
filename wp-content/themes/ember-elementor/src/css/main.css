@@ -27,3 +27,23 @@
   font-display: swap;
 }
 
+/* ---------- Tokens ---------- */
+
+:root {
+  /* Surfaces (dark) */
+  --ember-bg: #12100e;           /* espresso black: page */
+  --ember-bg-raised: #1a1714;    /* cards, inputs, panels */
+  --ember-bg-sunk: #0b0a08;      /* footer, wells */
+  --ember-line: #2e2924;         /* hairlines */
+  --ember-line-strong: #4a423a;  /* input borders, hovered rules */
+
+  /* Text */
+  --ember-text: #efe7da;         /* warm paper: 15.5:1 on bg */
+  --ember-muted: #a69a8b;        /* secondary text: 6.9:1 on bg */
+  --ember-faint: #8d8174;        /* small labels: 5.0:1 on bg, 4.7:1 on raised */
+
+  /* Accent: used for primary actions, the live status dot and focus, nothing else */
+  --ember-accent: #ff6b2c;       /* 6.7:1 against bg, both ways round */
+  --ember-accent-hover: #ff8550;
+  --ember-accent-ink: #12100e;
+
