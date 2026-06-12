@@ -176,3 +176,24 @@ table tbody tr:hover > td, table tbody tr:hover > th { background-color: transpa
   color: var(--ember-text);
 }
 
+.ec-btn--primary,
+.woocommerce .button.alt, .woocommerce a.button.alt, .woocommerce button.button.alt, .woocommerce input.button.alt,
+.woocommerce button.single_add_to_cart_button, .woocommerce .checkout-button, .woocommerce #place_order, .ec-ws-form .button {
+  border-color: var(--ember-accent);
+  background: var(--ember-accent);
+  color: var(--ember-accent-ink);
+}
+.ec-btn--primary:hover,
+.woocommerce .button.alt:hover, .woocommerce a.button.alt:hover, .woocommerce button.button.alt:hover,
+.woocommerce button.single_add_to_cart_button:hover, .woocommerce .checkout-button:hover, .woocommerce #place_order:hover, .ec-ws-form .button:hover {
+  border-color: var(--ember-accent-hover);
+  background: var(--ember-accent-hover);
+  color: var(--ember-accent-ink);
+}
+.woocommerce .button.alt.disabled, .woocommerce button.button.alt.disabled, .woocommerce button.button.alt:disabled[disabled] {
+  opacity: .45;
+  background: var(--ember-accent);
+  color: var(--ember-accent-ink);
+}
+.woocommerce button.button:not(.alt):disabled[disabled] { opacity: .4; padding: 0 1.6rem; background: transparent; color: var(--ember-text); }
+
