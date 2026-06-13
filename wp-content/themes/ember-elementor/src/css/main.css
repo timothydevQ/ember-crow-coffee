@@ -221,3 +221,25 @@ table tbody tr:hover > td, table tbody tr:hover > th { background-color: transpa
   letter-spacing: .06em;
   text-transform: uppercase;
   text-decoration: none;
+  color: var(--ember-text);
+  border-bottom: 1px solid var(--ember-line-strong);
+  padding-bottom: .25rem;
+}
+.ec-link-arrow::after { content: "→"; transition: transform var(--ember-ease); }
+.ec-link-arrow:hover { border-color: var(--ember-accent); }
+.ec-link-arrow:hover::after { transform: translateX(3px); }
+
+/* ---------- Header ---------- */
+
+.ec-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgb(18 16 14 / .94);
+  border-bottom: 1px solid var(--ember-line);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.admin-bar .ec-header { top: 32px; }
+@media (max-width: 782px) { .admin-bar .ec-header { top: 0; } }
+
