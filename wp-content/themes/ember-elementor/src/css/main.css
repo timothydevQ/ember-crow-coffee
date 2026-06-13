@@ -394,3 +394,28 @@ table tbody tr:hover > td, table tbody tr:hover > th { background-color: transpa
 .ec-footer__links li + li { margin-top: .55rem; }
 .ec-footer__links a { text-decoration: none; color: var(--ember-text); }
 .ec-footer__links a:hover { color: var(--ember-accent); }
+.ec-footer__facts { margin: 0; }
+.ec-footer__facts div + div { margin-top: .9rem; }
+.ec-footer__facts dt { font-family: var(--ember-mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ember-faint); }
+.ec-footer__facts dd { margin: .1rem 0 0; }
+.ec-footer__wordmark {
+  margin: clamp(3rem, 6vw, 5rem) 0 0;
+  padding: 0 var(--ember-gutter);
+  font-size: clamp(4rem, 15.5vw, 15rem);
+  font-stretch: 62%;
+  font-weight: 900;
+  line-height: .78;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  color: #1f1b17;
+  user-select: none;
+}
+.ec-footer__base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem 2rem;
+  max-width: var(--ember-container);
+  margin: 0 auto;
