@@ -563,3 +563,28 @@ table tbody tr:hover > td, table tbody tr:hover > th { background-color: transpa
   .ec-subscribe__media { min-height: 0; aspect-ratio: 3 / 2; order: -1; }
 }
 
+/* Brew band */
+.ec-brew-band { max-width: var(--ember-container); margin: 0 auto; padding: var(--ember-section) var(--ember-gutter) 0; }
+.ec-brew-band__inner { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; padding-top: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--ember-line); }
+.ec-brew-band__body .ec-section__title { margin-bottom: 1rem; }
+.ec-brew-band__body > p { max-width: 52ch; color: var(--ember-muted); }
+.ec-brew-band__body .ec-brew { margin: 1.75rem 0; }
+.ec-brew-band__media { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; }
+.ec-brew-band__media img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 899px) {
+  .ec-brew-band__inner { grid-template-columns: 1fr; }
+  .ec-brew-band__media { aspect-ratio: 3 / 2; }
+}
+
+/* Wholesale band */
+.ec-wholesale { position: relative; isolation: isolate; display: flex; align-items: center; min-height: 560px; margin-top: var(--ember-section); overflow: hidden; border-top: 1px solid var(--ember-line); border-bottom: 1px solid var(--ember-line); }
+.ec-wholesale__media { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; filter: grayscale(.35) contrast(1.05); }
+.ec-wholesale::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(18 16 14 / .95) 0%, rgb(18 16 14 / .8) 45%, rgb(18 16 14 / .35) 100%); }
+.ec-wholesale__inner { width: 100%; max-width: var(--ember-container); margin: 0 auto; padding: 5rem var(--ember-gutter); }
+.ec-wholesale__inner > * { max-width: 560px; }
+.ec-wholesale .ec-section__title { margin-bottom: 1.25rem; }
+.ec-wholesale p:not(.ec-kicker) { margin-bottom: 2rem; font-size: 1.1rem; color: #d9cfc1; }
+.home .ec-footer { margin-top: 0; border-top: 0; }
+
+/* ---------- Product cards (shop, category, homepage, related) ---------- */
+
