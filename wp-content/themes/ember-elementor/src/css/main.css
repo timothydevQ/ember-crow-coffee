@@ -419,3 +419,29 @@ table tbody tr:hover > td, table tbody tr:hover > th { background-color: transpa
   gap: .5rem 2rem;
   max-width: var(--ember-container);
   margin: 0 auto;
+  padding: 1.25rem var(--ember-gutter);
+  border-top: 1px solid var(--ember-line);
+  font-family: var(--ember-mono);
+  font-size: .7rem;
+  letter-spacing: .03em;
+  color: var(--ember-faint);
+}
+.ec-footer__base p { margin: 0; }
+@media (max-width: 899px) {
+  .ec-footer__inner { grid-template-columns: 1fr 1fr; }
+  .ec-footer__lead { grid-column: 1 / -1; }
+}
+@media (max-width: 519px) {
+  .ec-footer__inner { grid-template-columns: 1fr; gap: 2.25rem; }
+}
+
+/* ---------- Page layout (Hello templates, WooCommerce wrappers) ---------- */
+
+.site-main, #primary.content-area {
+  max-width: var(--ember-container);
+  margin: 0 auto;
+  padding: clamp(2rem, 4vw, 3.5rem) var(--ember-gutter) 0;
+}
+#primary.content-area .site-main { padding: 0; }
+.ec-home { max-width: none; padding: 0; }
+
