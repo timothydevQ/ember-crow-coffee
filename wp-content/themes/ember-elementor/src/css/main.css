@@ -345,3 +345,22 @@ table tbody tr:hover > td, table tbody tr:hover > th { background-color: transpa
     padding: 0;
     border: 0;
     background: none;
+    color: var(--ember-text);
+    cursor: pointer;
+  }
+  .ec-menu-toggle__bars, .ec-menu-toggle__bars::before, .ec-menu-toggle__bars::after {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: currentColor;
+    transition: transform var(--ember-ease), opacity var(--ember-ease);
+  }
+  .ec-menu-toggle__bars { position: relative; }
+  .ec-menu-toggle__bars::before, .ec-menu-toggle__bars::after { content: ""; position: absolute; left: 0; }
+  .ec-menu-toggle__bars::before { top: -7px; }
+  .ec-menu-toggle__bars::after { top: 7px; }
+  .ec-menu-toggle:hover, .ec-menu-toggle:focus { background: none; color: var(--ember-text); }
+  .is-menu-open .ec-menu-toggle__bars { background: transparent; }
+  .is-menu-open .ec-menu-toggle__bars::before { transform: translateY(7px) rotate(45deg); }
+  .is-menu-open .ec-menu-toggle__bars::after { transform: translateY(-7px) rotate(-45deg); }
+
