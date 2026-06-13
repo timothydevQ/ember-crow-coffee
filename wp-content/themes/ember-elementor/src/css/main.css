@@ -320,3 +320,28 @@ table tbody tr:hover > td, table tbody tr:hover > th { background-color: transpa
   height: 7px;
   border-radius: 50%;
   background: var(--ember-accent);
+  box-shadow: 0 0 0 0 rgb(255 107 44 / .6);
+  animation: ec-pulse 2.4s ease-out infinite;
+}
+@keyframes ec-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(255 107 44 / .55); }
+  70%, 100% { box-shadow: 0 0 0 7px rgb(255 107 44 / 0); }
+}
+
+.ec-menu-toggle { display: none; }
+
+@media (max-width: 1379px) {
+  .ec-status { display: none; }
+}
+@media (max-width: 1079px) {
+  .ec-header__inner { gap: 1rem; }
+  .ec-header__link { display: none; }
+  .ec-menu-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    padding: 0;
+    border: 0;
+    background: none;
