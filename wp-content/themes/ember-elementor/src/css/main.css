@@ -243,3 +243,35 @@ table tbody tr:hover > td, table tbody tr:hover > th { background-color: transpa
 .admin-bar .ec-header { top: 32px; }
 @media (max-width: 782px) { .admin-bar .ec-header { top: 0; } }
 
+.ec-header__inner {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  max-width: var(--ember-container);
+  min-height: var(--ember-header-h);
+  margin: 0 auto;
+  padding: 0 var(--ember-gutter);
+}
+
+.ec-brand { display: inline-flex; align-items: center; gap: .55rem; flex: none; color: var(--ember-text); text-decoration: none; }
+.ec-brand:hover { color: var(--ember-text); }
+.ec-brand__mark { width: 26px; height: 26px; color: var(--ember-accent); }
+.ec-brand__name { font-size: 1.35rem; font-stretch: 70%; font-weight: 800; letter-spacing: .01em; text-transform: uppercase; line-height: 1; }
+
+.ec-nav { flex: 1; }
+.ec-nav__list { display: flex; gap: clamp(1.1rem, 1.6vw, 1.75rem); margin: 0; padding: 0; list-style: none; white-space: nowrap; }
+.ec-nav__list a {
+  display: block;
+  padding: .5rem 0;
+  font-size: .82rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ember-muted);
+  border-bottom: 1px solid transparent;
+}
+.ec-nav__list a:hover,
+.ec-nav__list .current-menu-item > a,
+.ec-nav__list a[aria-current="page"] { color: var(--ember-text); border-bottom-color: var(--ember-accent); }
+
