@@ -299,3 +299,24 @@ table tbody tr:hover > td, table tbody tr:hover > th { background-color: transpa
 }
 .ec-cart-link:hover .ec-cart-count { border-color: var(--ember-accent); }
 
+/* Live roast status */
+.ec-status {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  margin: 0;
+  padding-right: 1.5rem;
+  border-right: 1px solid var(--ember-line);
+  font-family: var(--ember-mono);
+  font-size: .72rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--ember-muted);
+  white-space: nowrap;
+}
+.ec-status__dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ember-accent);
