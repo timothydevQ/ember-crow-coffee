@@ -445,3 +445,24 @@ table tbody tr:hover > td, table tbody tr:hover > th { background-color: transpa
 #primary.content-area .site-main { padding: 0; }
 .ec-home { max-width: none; padding: 0; }
 
+.page-header { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); padding-bottom: clamp(1.5rem, 3vw, 2.5rem); border-bottom: 1px solid var(--ember-line); }
+.page-header .entry-title, .woocommerce-products-header__title, .woocommerce div.product .product_title {
+  font-stretch: var(--ember-display-stretch);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: .95;
+  letter-spacing: -.005em;
+}
+.page-header .entry-title, .woocommerce-products-header__title { margin: 0; font-size: clamp(2.75rem, 7vw, 5.5rem); }
+
+/* Plain content pages (Brew guide, Wholesale, policies) */
+.page-content { max-width: 760px; }
+.page-content > * + h2 { margin-top: 2.5rem; }
+.page-content h2 { font-size: 1.6rem; font-stretch: 80%; font-weight: 750; text-transform: uppercase; }
+.page-content ul { padding-left: 1.1rem; }
+.page-content li { margin: .4rem 0; }
+.page-content li::marker { color: var(--ember-accent); }
+.woocommerce-cart .page-content, .woocommerce-checkout .page-content, .woocommerce-account .page-content { max-width: none; }
+
+/* ---------- Homepage ---------- */
+
