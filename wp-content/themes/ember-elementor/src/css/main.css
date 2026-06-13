@@ -693,3 +693,21 @@ ul.products li.product .price ins { text-decoration: none; color: var(--ember-ac
 .ec-meter--compact .ec-meter__dot { width: 9px; height: 9px; }
 .ec-meter--compact .ec-meter__dot.is-on { background: var(--ember-muted); }
 
+/* ---------- Shop archive ---------- */
+
+.woocommerce-breadcrumb, .woocommerce .woocommerce-breadcrumb {
+  margin: 0 0 1.5rem !important;
+  font-family: var(--ember-mono);
+  font-size: .72rem !important;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--ember-faint) !important;
+}
+.woocommerce-breadcrumb a { color: var(--ember-muted) !important; text-decoration: none; }
+.woocommerce-breadcrumb a:hover { color: var(--ember-text) !important; }
+.ec-crumb-sep { margin: 0 .6rem; color: var(--ember-faint); }
+
+.woocommerce-products-header { margin: 0 0 2rem; padding: 0; }
+.woocommerce-products-header .term-description, .woocommerce-products-header .page-description { max-width: 56ch; margin-top: 1rem; font-size: 1.1rem; color: var(--ember-muted); }
+.woocommerce-products-header .term-description p:last-child { margin: 0; }
+
