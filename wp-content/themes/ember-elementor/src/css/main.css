@@ -275,3 +275,27 @@ table tbody tr:hover > td, table tbody tr:hover > th { background-color: transpa
 .ec-nav__list .current-menu-item > a,
 .ec-nav__list a[aria-current="page"] { color: var(--ember-text); border-bottom-color: var(--ember-accent); }
 
+.ec-header__tools { display: flex; align-items: center; gap: 1.5rem; margin-left: auto; }
+.ec-header__link, .ec-cart-link {
+  font-size: .82rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ember-text);
+}
+.ec-cart-link { display: inline-flex; align-items: center; gap: .5rem; }
+.ec-cart-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 .3rem;
+  border: 1px solid var(--ember-line-strong);
+  font-family: var(--ember-mono);
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.ec-cart-link:hover .ec-cart-count { border-color: var(--ember-accent); }
+
