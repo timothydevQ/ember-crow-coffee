@@ -711,3 +711,32 @@ ul.products li.product .price ins { text-decoration: none; color: var(--ember-ac
 .woocommerce-products-header .term-description, .woocommerce-products-header .page-description { max-width: 56ch; margin-top: 1rem; font-size: 1.1rem; color: var(--ember-muted); }
 .woocommerce-products-header .term-description p:last-child { margin: 0; }
 
+.ec-tabs { display: flex; flex-wrap: wrap; gap: 0 2rem; margin: 0 0 1.5rem; border-bottom: 1px solid var(--ember-line); }
+.ec-tabs__link {
+  margin-bottom: -1px;
+  padding: .9rem 0;
+  border-bottom: 2px solid transparent;
+  font-size: .82rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ember-muted);
+}
+.ec-tabs__link:hover { color: var(--ember-text); }
+.ec-tabs__link[aria-current="page"] { color: var(--ember-text); border-bottom-color: var(--ember-accent); }
+
+.woocommerce .woocommerce-result-count, .woocommerce-result-count {
+  float: left;
+  margin: 0 0 2rem;
+  font-family: var(--ember-mono);
+  font-size: .72rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--ember-muted);
+  line-height: 44px;
+}
+.woocommerce .woocommerce-ordering, .woocommerce-ordering { float: right; margin: 0 0 2rem; }
+.woocommerce-ordering + ul.products, .woocommerce-result-count + .woocommerce-ordering + ul.products { clear: both; }
+.woocommerce-notices-wrapper:empty { display: none; }
+
