@@ -867,3 +867,23 @@ label, .woocommerce form .form-row label { font-size: .88rem; font-weight: 600; 
 .woocommerce div.product form.cart .woocommerce-variation-price { margin-bottom: 1rem; }
 .woocommerce div.product form.cart .woocommerce-variation-price .price { margin: 0; }
 
+.ec-options { display: flex; flex-wrap: wrap; gap: 0; }
+.ec-option {
+  min-height: 46px;
+  margin: 0 -1px -1px 0;
+  padding: .5rem 1.1rem;
+  border: 1px solid var(--ember-line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ember-text);
+  font-family: var(--ember-sans);
+  font-size: .9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--ember-ease), color var(--ember-ease), border-color var(--ember-ease);
+}
+.ec-option:hover { position: relative; z-index: 1; border-color: var(--ember-text); }
+.ec-option[aria-pressed="true"] { position: relative; z-index: 2; border-color: var(--ember-text); background: var(--ember-text); color: var(--ember-bg); }
+.ec-option:disabled { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
+.ec-options__native { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
