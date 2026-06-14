@@ -815,3 +815,26 @@ label, .woocommerce form .form-row label { font-size: .88rem; font-weight: 600; 
 
 /* ---------- Single product ---------- */
 
+.woocommerce div.product { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 clamp(2rem, 5vw, 5rem); align-items: start; }
+.woocommerce div.product > * { grid-column: 1 / -1; }
+.woocommerce div.product div.images, .woocommerce div.product div.summary { float: none !important; width: auto !important; margin: 0 0 clamp(3rem, 6vw, 5rem) !important; }
+/* !important: the gallery script sets position inline */
+.woocommerce div.product div.images { grid-column: 1; align-self: start; position: sticky !important; top: calc(var(--ember-header-h) + 1.5rem); }
+.woocommerce div.product div.summary { grid-column: 2; align-self: start; }
+.woocommerce div.product span.onsale { top: 1rem; left: 1rem; }
+@media (max-width: 899px) {
+  .woocommerce div.product { grid-template-columns: 1fr; }
+  .woocommerce div.product div.images, .woocommerce div.product div.summary { grid-column: 1; position: static !important; }
+  .woocommerce div.product div.images { margin-bottom: 2rem !important; }
+}
+
+.woocommerce div.product div.images img { background: var(--ember-bg-raised); }
+.woocommerce div.product div.images .woocommerce-product-gallery__wrapper { outline: 1px solid var(--ember-line); outline-offset: -1px; }
+.woocommerce div.product div.images .flex-control-thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: .6rem; margin-top: .6rem; }
+.woocommerce div.product div.images .flex-control-thumbs li { width: auto !important; float: none !important; }
+.woocommerce div.product div.images .flex-control-thumbs li img { opacity: .5; outline: 1px solid var(--ember-line); outline-offset: -1px; transition: opacity var(--ember-ease); }
+.woocommerce div.product div.images .flex-control-thumbs li img.flex-active, .woocommerce div.product div.images .flex-control-thumbs li img:hover { opacity: 1; outline-color: var(--ember-text); }
+.woocommerce div.product div.images .woocommerce-product-gallery__trigger { top: 1rem; right: 1rem; width: 40px; height: 40px; border: 1px solid rgb(239 231 218 / .3); border-radius: 0; background: rgb(18 16 14 / .75); }
+.woocommerce div.product div.images .woocommerce-product-gallery__trigger::before { border-color: var(--ember-text); }
+.woocommerce div.product div.images .woocommerce-product-gallery__trigger::after { background: var(--ember-text); }
+
