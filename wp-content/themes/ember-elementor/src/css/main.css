@@ -940,3 +940,22 @@ label, .woocommerce form .form-row label { font-size: .88rem; font-weight: 600; 
 .woocommerce table.shop_table td.product-name a { font-weight: 650; text-decoration: none; }
 .woocommerce table.shop_table td.product-name dl.variation { margin: .35rem 0 0; font-size: .85rem; color: var(--ember-muted); }
 .woocommerce table.shop_table td.product-name dl.variation dt, .woocommerce table.shop_table td.product-name dl.variation dd { margin: 0; }
+.woocommerce table.cart img, .woocommerce-cart table.cart img { width: 88px; outline: 1px solid var(--ember-line); outline-offset: -1px; }
+.woocommerce table.shop_table .product-price, .woocommerce table.shop_table .product-subtotal, .woocommerce table.shop_table .amount { font-family: var(--ember-mono); }
+.woocommerce a.remove { width: 28px; height: 28px; border: 1px solid var(--ember-line-strong); border-radius: 0; line-height: 25px; color: var(--ember-muted) !important; font-weight: 400; }
+.woocommerce a.remove:hover { border-color: var(--ember-danger); background: transparent; color: var(--ember-danger) !important; }
+.woocommerce table.cart td.actions { padding: 1.25rem 0; }
+.woocommerce table.cart td.actions .coupon { display: flex; gap: .5rem; }
+.woocommerce table.cart td.actions .coupon #coupon_code { width: 220px; min-height: 52px; margin: 0; padding: .7rem .9rem; border: 1px solid var(--ember-line-strong); }
+.woocommerce table.cart td.actions > .button { float: right; }
+.woocommerce .cart-collaterals .cart_totals, .woocommerce-page .cart-collaterals .cart_totals { width: min(460px, 100%); padding: 1.75rem; border: 1px solid var(--ember-line); background: var(--ember-bg-raised); }
+.woocommerce .cart-collaterals .cart_totals h2 { font-size: 1.1rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.woocommerce .cart-collaterals .cart_totals table.shop_table { border-top: 0; margin-bottom: 1.5rem; }
+.woocommerce .cart-collaterals .cart_totals table th { width: 40%; padding-left: 0; }
+.woocommerce ul#shipping_method li { margin-bottom: .4rem; }
+.woocommerce .wc-proceed-to-checkout { padding: 0; }
+.woocommerce .wc-proceed-to-checkout a.checkout-button { display: flex; width: 100%; margin: 0; font-size: .9rem; }
+.cart-empty.woocommerce-info { font-size: 1.1rem; }
+
+/* ---------- Checkout ---------- */
+
