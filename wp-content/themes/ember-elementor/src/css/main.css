@@ -838,3 +838,32 @@ label, .woocommerce form .form-row label { font-size: .88rem; font-weight: 600; 
 .woocommerce div.product div.images .woocommerce-product-gallery__trigger::before { border-color: var(--ember-text); }
 .woocommerce div.product div.images .woocommerce-product-gallery__trigger::after { background: var(--ember-text); }
 
+.ec-product-spec { margin: 0 0 .9rem; font-family: var(--ember-mono); font-size: .75rem; letter-spacing: .07em; text-transform: uppercase; color: var(--ember-muted); }
+.woocommerce div.product .product_title { margin: 0 0 1.25rem; font-size: clamp(2.75rem, 5.5vw, 4.75rem); }
+.woocommerce div.product p.price, .woocommerce div.product span.price {
+  margin: 0 0 1.25rem;
+  font-family: var(--ember-mono);
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--ember-text);
+}
+.woocommerce div.product p.price ins, .woocommerce div.product span.price ins { text-decoration: none; color: var(--ember-accent); }
+/* Variable products: the selected size's price shows above Add to cart, so drop the "From" line. */
+.woocommerce div.product.product-type-variable .summary > p.price { display: none; }
+.woocommerce-product-details__short-description { margin-bottom: 1.75rem; font-size: 1.1rem; color: #d9cfc1; }
+.woocommerce-product-details__short-description p:last-child { margin: 0; }
+
+/* Tasting-note chips (square tags) */
+.ec-notes { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.ec-notes li { padding: .35rem .65rem; border: 1px solid var(--ember-line-strong); font-family: var(--ember-mono); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; color: var(--ember-text); }
+
+/* Variations: label above the option buttons */
+.woocommerce div.product form.cart { margin: 0 0 1.5rem; }
+.woocommerce div.product form.cart .variations { margin: 0 0 .5rem; border: 0; }
+.woocommerce div.product form.cart .variations tr { display: block; margin-bottom: 1.25rem; }
+.woocommerce div.product form.cart .variations th, .woocommerce div.product form.cart .variations td { display: block; padding: 0; border: 0; background: none; line-height: 1.4; text-align: left; }
+.woocommerce div.product form.cart .variations th label { display: block; margin-bottom: .55rem; font-family: var(--ember-mono); font-size: .72rem; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--ember-muted); }
+.woocommerce div.product form.cart .reset_variations { display: none !important; }
+.woocommerce div.product form.cart .woocommerce-variation-price { margin-bottom: 1rem; }
+.woocommerce div.product form.cart .woocommerce-variation-price .price { margin: 0; }
+
