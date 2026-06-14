@@ -791,3 +791,27 @@ label, .woocommerce form .form-row label { font-size: .88rem; font-weight: 600; 
 
 /* ---------- Notices ---------- */
 
+.woocommerce-message, .woocommerce-info, .woocommerce-error, .woocommerce-noreviews, p.no-comments, .wc-block-components-notice-banner {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1.25rem;
+  margin: 0 0 2rem !important;
+  padding: 1rem 1.25rem 1rem 1.5rem !important;
+  border: 1px solid var(--ember-line-strong) !important;
+  border-left: 3px solid var(--ember-text) !important;
+  border-radius: 0;
+  background: var(--ember-bg-raised) !important;
+  color: var(--ember-text) !important;
+  list-style: none;
+}
+.woocommerce-message { border-left-color: var(--ember-ok) !important; }
+.woocommerce-info { border-left-color: var(--ember-warn) !important; }
+.woocommerce-error { border-left-color: var(--ember-danger) !important; flex-direction: column; align-items: flex-start; }
+.woocommerce-message::before, .woocommerce-info::before, .woocommerce-error::before { display: none; }
+.woocommerce-message .button, .woocommerce-info .button { order: 2; margin-left: auto; min-height: 40px; padding: 0 1rem; }
+.woocommerce-message a:not(.button), .woocommerce-info a:not(.button) { color: var(--ember-text); }
+
+/* ---------- Single product ---------- */
+
