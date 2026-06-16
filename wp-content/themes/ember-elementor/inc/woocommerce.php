@@ -66,3 +66,30 @@ add_action(
 	5
 );
 
+add_action(
+	'woocommerce_after_shop_loop_item_title',
+	static function (): void {
+		$c = ember_coffee();
+		if ( $c && $c->notes ) {
+			echo '<p class="ec-card-notes">' . esc_html( ucfirst( implode( ', ', array_slice( $c->notes, 0, 3 ) ) ) ) . '</p>';
+		} else {
+			global $product;
+			if ( $product instanceof WC_Product && $product->get_short_description() ) {
+				echo '<p class="ec-card-notes">' . esc_html( wp_trim_words( wp_strip_all_tags( $product->get_short_description() ), 12 ) ) . '</p>';
+			}
+		}
+		echo '<div class="ec-card-foot">';
+	},
+	4
+);
+
+add_action(
+	'woocommerce_after_shop_loop_item_title',
+	static function (): void {
+		$c = ember_coffee();
+		echo $c ? ember_roast_meter( $c, true ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in ember_roast_meter().
+		echo '</div>';
+	},
+	12
+);
+
