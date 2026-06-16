@@ -20,3 +20,31 @@ function ember_coffee( ?WC_Product $for = null ): ?\Ember\Core\Catalog\CoffeePro
 	return ( $for && class_exists( \Ember\Core\Catalog\CoffeeAdmin::class ) ) ? \Ember\Core\Catalog\CoffeeAdmin::profile( $for ) : null;
 }
 
+/** "Ethiopia · Washed · 2,000 m" for coffees, the category name for everything else. */
+function ember_spec_line( WC_Product $p, bool $with_altitude = false ): string {
+	$c = ember_coffee( $p );
+	if ( $c ) {
+		$parts = array( $c->origin, ucfirst( $c->process ) );
+		if ( $with_altitude && $c->altitude_m ) {
+			$parts[] = number_format_i18n( $c->altitude_m ) . ' m';
+		}
+		return implode( ' · ', $parts );
+	}
+	$terms = get_the_terms( $p->get_id(), 'product_cat' );
+	return $terms && ! is_wp_error( $terms ) ? $terms[0]->name : '';
+}
+
+/** Five-step roast scale. `$compact` is the small card version. */
+function ember_roast_meter( \Ember\Core\Catalog\CoffeeProfile $c, bool $compact = false ): string {
+	$dots = '';
+	for ( $i = 1; $i <= 5; $i++ ) {
+		$dots .= '<span class="ec-meter__dot' . ( $i <= $c->roast ? ' is-on' : '' ) . '"></span>';
+	}
+	/* translators: 1: roast label 2: level */
+	$label = sprintf( __( 'Roast: %1$s (%2$d of 5)', 'ember-elementor' ), $c->roast_label(), $c->roast );
+	if ( $compact ) {
+		return '<span class="ec-meter ec-meter--compact" role="img" aria-label="' . esc_attr( $label ) . '" title="' . esc_attr( $c->roast_label() ) . '"><span class="ec-meter__track">' . $dots . '</span></span>';
+	}
+	return '<div class="ec-meter" role="img" aria-label="' . esc_attr( $label ) . '"><span class="ec-meter__label">' . esc_html__( 'Roast', 'ember-elementor' ) . '</span><span class="ec-meter__track">' . $dots . '</span><span class="ec-meter__value">' . esc_html( $c->roast_label() ) . '</span></div>';
+}
+
