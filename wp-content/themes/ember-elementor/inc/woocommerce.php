@@ -121,3 +121,26 @@ add_action(
 	4
 );
 
+// Tasting notes + roast meter right under the title: that's how people choose coffee.
+add_action(
+	'woocommerce_single_product_summary',
+	static function (): void {
+		$c = ember_coffee();
+		if ( $c ) {
+			get_template_part( 'template-parts/coffee-summary', null, array( 'coffee' => $c ) );
+		}
+	},
+	7
+);
+remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_meta', 40 );
+
+add_filter(
+	'woocommerce_product_tabs',
+	static function ( array $tabs ): array {
+		$c = ember_coffee();
+		if ( $c ) {
+			$tabs['coffee'] = array(
+				'title'    => __( 'The coffee', 'ember-elementor' ),
+				'priority' => 5,
+				'callback' => static fn() => get_template_part( 'template-parts/coffee-details', null, array( 'coffee' => $c ) ),
+			);
