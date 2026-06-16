@@ -93,3 +93,31 @@ add_action(
 	12
 );
 
+// "From $17.00" reads better than a "$17.00 – $42.00" range for a bag-size choice.
+add_filter(
+	'woocommerce_variable_price_html',
+	static function ( string $html, WC_Product_Variable $p ): string {
+		$min = $p->get_variation_price( 'min', true );
+		$max = $p->get_variation_price( 'max', true );
+		/* translators: %s: price */
+		return $min !== $max ? sprintf( __( 'From %s', 'ember-elementor' ), wc_price( $min ) ) : $html;
+	},
+	10,
+	2
+);
+
+/* ---------- Product page ---------- */
+
+// Spec line above the title.
+add_action(
+	'woocommerce_single_product_summary',
+	static function (): void {
+		global $product;
+		$line = $product instanceof WC_Product ? ember_spec_line( $product, true ) : '';
+		if ( $line ) {
+			echo '<p class="ec-product-spec">' . esc_html( $line ) . '</p>';
+		}
+	},
+	4
+);
+
