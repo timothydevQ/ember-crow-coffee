@@ -985,3 +985,32 @@ label, .woocommerce form .form-row label { font-size: .88rem; font-weight: 600; 
 
 /* ---------- My Account ---------- */
 
+.woocommerce-account .woocommerce { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem); align-items: start; }
+.woocommerce-account .woocommerce > .woocommerce-notices-wrapper { grid-column: 1 / -1; }
+.woocommerce-account:not(.logged-in) .woocommerce { display: block; }
+.woocommerce-account .woocommerce-MyAccount-navigation, .woocommerce-account .woocommerce-MyAccount-content { float: none; width: auto; }
+.woocommerce-MyAccount-navigation ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ember-line); }
+.woocommerce-MyAccount-navigation li { border-bottom: 1px solid var(--ember-line); }
+.woocommerce-MyAccount-navigation li a { display: block; padding: .9rem 0 .9rem .9rem; border-left: 2px solid transparent; font-size: .85rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; color: var(--ember-muted); }
+.woocommerce-MyAccount-navigation li a:hover { color: var(--ember-text); }
+.woocommerce-MyAccount-navigation li.is-active a { border-left-color: var(--ember-accent); color: var(--ember-text); }
+@media (max-width: 767px) { .woocommerce-account .woocommerce { grid-template-columns: 1fr; } }
+.woocommerce-account .u-columns.col2-set { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.woocommerce-account .u-columns.col2-set::before, .woocommerce-account .u-columns.col2-set::after,
+.woocommerce-checkout form.checkout::before, .woocommerce-checkout form.checkout::after { display: none; }
+.woocommerce-account .u-columns.col2-set .u-column1, .woocommerce-account .u-columns.col2-set .u-column2 { float: none; width: auto; }
+@media (max-width: 767px) { .woocommerce-account .u-columns.col2-set { grid-template-columns: 1fr; } }
+.woocommerce-account h2 { font-size: 1.3rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+
+/* ---------- Elementor widgets ---------- */
+
+.ec-countdown-card { padding: 1.5rem; border: 1px solid var(--ember-line-strong); background: var(--ember-bg-raised); color: var(--ember-text); }
+.ec-countdown-card__eyebrow { margin: 0; font-family: var(--ember-mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ember-muted); }
+.ec-countdown-card__text { margin: .5rem 0 0; font-size: 1.3rem; font-stretch: 80%; font-weight: 750; text-transform: uppercase; }
+.ec-countdown-card__clock { margin: .35rem 0 0; font-family: var(--ember-mono); font-size: 2rem; font-variant-numeric: tabular-nums; color: var(--ember-accent); }
+
+/* ---------- Motion preferences ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
