@@ -959,3 +959,29 @@ label, .woocommerce form .form-row label { font-size: .88rem; font-weight: 600; 
 
 /* ---------- Checkout ---------- */
 
+.woocommerce-checkout form.checkout h3, #order_review_heading { margin: 0 0 1.25rem; font-size: 1.1rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+@media (min-width: 1024px) {
+  .woocommerce-checkout form.checkout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 clamp(2rem, 4vw, 4rem); align-items: start; }
+  .woocommerce-checkout form.checkout > * { grid-column: 1 / -1; }
+  .woocommerce-checkout #customer_details { grid-column: 1; grid-row: 2 / span 3; }
+  .woocommerce-checkout #order_review_heading, .woocommerce-checkout #order_review { grid-column: 2; }
+  .woocommerce-checkout #order_review { position: sticky; top: calc(var(--ember-header-h) + 1.5rem); }
+  .woocommerce-checkout #customer_details .col-1, .woocommerce-checkout #customer_details .col-2 { width: 100%; float: none; }
+}
+.woocommerce-checkout #order_review { padding: 1.75rem; border: 1px solid var(--ember-line); background: var(--ember-bg-raised); }
+.woocommerce-checkout #order_review_heading { padding: 1.75rem 1.75rem 0; margin: 0; border: 1px solid var(--ember-line); border-bottom: 0; background: var(--ember-bg-raised); }
+.woocommerce-checkout #order_review table.shop_table { border-top: 0; }
+.woocommerce-checkout #order_review table.shop_table th:first-child, .woocommerce-checkout #order_review table.shop_table td:first-child { padding-left: 0; }
+.woocommerce-checkout #order_review table.shop_table .order-total .amount { font-size: 1.2rem; color: var(--ember-text); }
+.woocommerce-checkout #payment, .woocommerce-checkout #payment.woocommerce-checkout-payment { border-radius: 0; background: transparent; }
+.woocommerce-checkout #payment ul.payment_methods { padding: 0 0 1rem; border-bottom: 1px solid var(--ember-line); }
+.woocommerce-checkout #payment ul.payment_methods li { padding: .5rem 0; }
+.woocommerce-checkout #payment div.payment_box { margin: .75rem 0 0; border-radius: 0; background: var(--ember-bg); color: var(--ember-muted); font-size: .9rem; }
+.woocommerce-checkout #payment div.payment_box::before { display: none; }
+.woocommerce-checkout #payment div.form-row { padding: 1rem 0 0; }
+.woocommerce-checkout #place_order { width: 100%; min-height: 58px; font-size: .95rem; }
+.woocommerce-terms-and-conditions-wrapper, .woocommerce-privacy-policy-text { font-size: .85rem; color: var(--ember-muted); }
+.woocommerce form.checkout_coupon, .woocommerce form.login, .woocommerce form.register { padding: 1.75rem; border: 1px solid var(--ember-line); border-radius: 0; background: var(--ember-bg-raised); }
+
+/* ---------- My Account ---------- */
+
