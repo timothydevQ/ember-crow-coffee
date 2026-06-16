@@ -48,3 +48,21 @@ function ember_roast_meter( \Ember\Core\Catalog\CoffeeProfile $c, bool $compact 
 	return '<div class="ec-meter" role="img" aria-label="' . esc_attr( $label ) . '"><span class="ec-meter__label">' . esc_html__( 'Roast', 'ember-elementor' ) . '</span><span class="ec-meter__track">' . $dots . '</span><span class="ec-meter__value">' . esc_html( $c->roast_label() ) . '</span></div>';
 }
 
+/* ---------- Product cards ---------- */
+
+// The whole card links to the product; size and grind are chosen on the product page.
+remove_action( 'woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart', 10 );
+remove_action( 'woocommerce_after_shop_loop_item_title', 'woocommerce_template_loop_rating', 5 );
+
+add_action(
+	'woocommerce_shop_loop_item_title',
+	static function (): void {
+		global $product;
+		$line = $product instanceof WC_Product ? ember_spec_line( $product ) : '';
+		if ( $line ) {
+			echo '<p class="ec-card-spec">' . esc_html( $line ) . '</p>';
+		}
+	},
+	5
+);
+
