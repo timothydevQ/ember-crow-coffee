@@ -144,3 +144,26 @@ add_filter(
 				'priority' => 5,
 				'callback' => static fn() => get_template_part( 'template-parts/coffee-details', null, array( 'coffee' => $c ) ),
 			);
+			$tabs['brew'] = array(
+				'title'    => __( 'Brew guide', 'ember-elementor' ),
+				'priority' => 15,
+				'callback' => static function () use ( $c ): void {
+					echo '<p>' . esc_html__( 'Our starting recipe for this coffee. Adjust to taste:', 'ember-elementor' ) . '</p>';
+					echo do_shortcode( '[ember_brew_calculator method="' . esc_attr( $c->suggested_methods()[0] ) . '"]' );
+				},
+			);
+		}
+		unset( $tabs['additional_information'] );
+		if ( isset( $tabs['description'] ) ) {
+			$tabs['description']['title'] = __( 'Details', 'ember-elementor' );
+		}
+		return $tabs;
+	}
+);
+
+// Tab panels repeat the tab name as an <h2>; the tab itself already labels the panel.
+add_filter( 'woocommerce_product_description_heading', '__return_empty_string' );
+
+add_filter( 'woocommerce_product_related_products_heading', static fn() => __( 'You might also like', 'ember-elementor' ) );
+add_filter( 'woocommerce_output_related_products_args', static fn( array $a ) => array_merge( $a, array( 'posts_per_page' => 3, 'columns' => 3 ) ) );
+
