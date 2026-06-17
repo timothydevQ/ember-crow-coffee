@@ -188,3 +188,33 @@ add_filter(
 	2
 );
 
+// Default to a 12 oz bag of whole bean (best flavour) so one click adds to cart.
+add_filter(
+	'woocommerce_dropdown_variation_attribute_options_args',
+	static function ( array $args ): array {
+		if ( empty( $args['selected'] ) && preg_match( '/grind/i', (string) $args['attribute'] ) && in_array( 'Whole bean', (array) $args['options'], true ) ) {
+			$args['selected'] = 'Whole bean';
+		}
+		if ( empty( $args['selected'] ) && preg_match( '/size/i', (string) $args['attribute'] ) && in_array( '12 oz', (array) $args['options'], true ) ) {
+			$args['selected'] = '12 oz';
+		}
+		return $args;
+	}
+);
+
+/* ---------- Catalog ---------- */
+
+add_filter( 'loop_shop_per_page', static fn() => 18 );
+add_filter( 'woocommerce_breadcrumb_defaults', static fn( array $d ) => array_merge( $d, array( 'delimiter' => '<span class="ec-crumb-sep" aria-hidden="true">/</span>' ) ) );
+
+// Category tabs above the grid: All · Single origin · Blends & espresso · Brew gear.
+add_action(
+	'woocommerce_before_shop_loop',
+	static function (): void {
+		$links = array( array( __( 'All', 'ember-elementor' ), wc_get_page_permalink( 'shop' ), is_shop() ) );
+		foreach ( array( 'single-origin' => __( 'Single origin', 'ember-elementor' ), 'blends' => __( 'Blends & espresso', 'ember-elementor' ), 'gear' => __( 'Brew gear', 'ember-elementor' ) ) as $slug => $label ) {
+			$t = get_term_by( 'slug', $slug, 'product_cat' );
+			if ( $t ) {
+				$links[] = array( $label, get_term_link( $t ), is_product_category( $slug ) );
+			}
+		}
