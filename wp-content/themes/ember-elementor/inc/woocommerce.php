@@ -167,3 +167,24 @@ add_filter( 'woocommerce_product_description_heading', '__return_empty_string' )
 add_filter( 'woocommerce_product_related_products_heading', static fn() => __( 'You might also like', 'ember-elementor' ) );
 add_filter( 'woocommerce_output_related_products_args', static fn( array $a ) => array_merge( $a, array( 'posts_per_page' => 3, 'columns' => 3 ) ) );
 
+/**
+ * Button selectors for Size / Grind instead of dropdowns. The native <select> stays
+ * (visually hidden) as the source of truth for WooCommerce's variation logic.
+ */
+add_filter(
+	'woocommerce_dropdown_variation_attribute_options_html',
+	static function ( string $html, array $args ): string {
+		$name = wc_attribute_label( $args['attribute'] );
+		if ( ! preg_match( '/size|grind/i', $name ) || empty( $args['options'] ) ) {
+			return $html;
+		}
+		$buttons = '';
+		foreach ( $args['options'] as $opt ) {
+			$buttons .= sprintf( '<button type="button" class="ec-option" data-value="%1$s" aria-pressed="%2$s">%3$s</button>', esc_attr( $opt ), $args['selected'] === $opt ? 'true' : 'false', esc_html( $opt ) );
+		}
+		return '<div class="ec-options" role="group" aria-label="' . esc_attr( $name ) . '">' . $buttons . '</div><div class="ec-options__native">' . $html . '</div>';
+	},
+	10,
+	2
+);
+
