@@ -218,3 +218,27 @@ add_action(
 				$links[] = array( $label, get_term_link( $t ), is_product_category( $slug ) );
 			}
 		}
+		echo '<nav class="ec-tabs" aria-label="' . esc_attr__( 'Shop by category', 'ember-elementor' ) . '">';
+		foreach ( $links as [ $label, $url, $current ] ) {
+			echo '<a class="ec-tabs__link"' . ( $current ? ' aria-current="page"' : '' ) . ' href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>';
+		}
+		echo '</nav>';
+	},
+	5
+);
+
+/* ---------- Cart link fragment ---------- */
+
+function ember_cart_link(): string {
+	$n = WC()->cart ? WC()->cart->get_cart_contents_count() : 0;
+	return sprintf(
+		'<a class="ec-cart-link" href="%s" aria-label="%s">%s <span class="ec-cart-count">%d</span></a>',
+		esc_url( wc_get_cart_url() ),
+		/* translators: %d: count */
+		esc_attr( sprintf( _n( 'Bag, %d item', 'Bag, %d items', $n, 'ember-elementor' ), $n ) ),
+		esc_html__( 'Bag', 'ember-elementor' ),
+		$n
+	);
+}
+add_shortcode( 'ember_cart_link', 'ember_cart_link' );
+add_filter( 'woocommerce_add_to_cart_fragments', static fn( array $f ) => array_merge( $f, array( 'a.ec-cart-link' => ember_cart_link() ) ) );
