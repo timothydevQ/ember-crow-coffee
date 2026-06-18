@@ -38,3 +38,21 @@ class Coffee_Profile extends Widget_Base {
 		$this->end_controls_section();
 	}
 
+	protected function render(): void {
+		$s       = $this->get_settings_for_display();
+		$product = ! empty( $s['product_id'] ) ? wc_get_product( (int) $s['product_id'] ) : ( $GLOBALS['product'] ?? null );
+		$coffee  = $product instanceof \WC_Product && function_exists( 'ember_coffee' ) ? ember_coffee( $product ) : null;
+		if ( ! $coffee ) {
+			if ( \Elementor\Plugin::$instance->editor->is_edit_mode() ) {
+				echo '<p>' . esc_html__( 'Pick a coffee (or use on a product template).', 'ember-elementor' ) . '</p>';
+			}
+			return;
+		}
+		echo '<div class="ec-profile-card">';
+		get_template_part( 'template-parts/coffee-summary', null, array( 'coffee' => $coffee ) );
+		if ( 'yes' === $s['show_facts'] ) {
+			get_template_part( 'template-parts/coffee-details', null, array( 'coffee' => $coffee ) );
+		}
+		echo '</div>';
+	}
+}
