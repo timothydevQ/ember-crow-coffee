@@ -92,3 +92,27 @@ $ember_shop_url  = wc_get_page_permalink( 'shop' );
 						<?php
 						/* translators: %s: cutoff time, e.g. 8 pm */
 						echo esc_html( sprintf( __( 'Orders close at %s the night before each roast. The roast plan is built from them, so we only roast what has been bought.', 'ember-elementor' ), gmdate( 'g a', gmmktime( (int) ember_setting( 'roast_cutoff_hour', 20 ), 0, 0 ) ) ) );
+						?>
+					</p>
+				</li>
+				<li>
+					<h3><?php esc_html_e( 'We roast', 'ember-elementor' ); ?></h3>
+					<p>
+						<?php
+						/* translators: %s: roast days */
+						echo esc_html( sprintf( __( 'Every %s morning, in small batches, each coffee to its own profile.', 'ember-elementor' ), ember_roast_days_label() ) );
+						?>
+					</p>
+				</li>
+				<li>
+					<h3><?php esc_html_e( 'It ships', 'ember-elementor' ); ?></h3>
+					<p><?php esc_html_e( 'Bagged with a one-way valve, stamped with the roast date and out the door that afternoon.', 'ember-elementor' ); ?></p>
+				</li>
+				<li>
+					<h3><?php esc_html_e( 'You brew', 'ember-elementor' ); ?></h3>
+					<p><?php esc_html_e( 'It lands a few days off roast, right as it opens up, and stays at its best for about three weeks.', 'ember-elementor' ); ?></p>
+				</li>
+			</ol>
+		</div>
+	</section>
+
