@@ -68,3 +68,27 @@ $ember_shop_url  = wc_get_page_permalink( 'shop' );
 		</dl>
 	</section>
 
+	<section class="ec-section" aria-labelledby="ec-menu-title">
+		<header class="ec-section__head">
+			<p class="ec-index">01</p>
+			<h2 id="ec-menu-title" class="ec-display ec-section__title"><?php esc_html_e( 'On the roaster this week', 'ember-elementor' ); ?></h2>
+			<a class="ec-link-arrow" href="<?php echo esc_url( $ember_shop_url ); ?>"><?php esc_html_e( 'All coffee', 'ember-elementor' ); ?></a>
+		</header>
+		<?php echo do_shortcode( '[products category="single-origin,blends" limit="6" columns="3" orderby="menu_order" order="ASC"]' ); ?>
+	</section>
+
+	<section class="ec-split" aria-labelledby="ec-process-title">
+		<?php $ember_tag = ember_site_image_tag( 'roastery-cooling', array( 'alt' => __( 'Freshly roasted beans being emptied from the cooling tray', 'ember-elementor' ), 'sizes' => '(min-width: 900px) 50vw, 100vw' ) ); ?>
+		<?php if ( $ember_tag ) : ?>
+			<figure class="ec-split__media"><?php echo $ember_tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core-escaped. ?></figure>
+		<?php endif; ?>
+		<div class="ec-split__body">
+			<p class="ec-index">02</p>
+			<h2 id="ec-process-title" class="ec-display ec-section__title"><?php esc_html_e( 'From the drum to your door', 'ember-elementor' ); ?></h2>
+			<ol class="ec-steps">
+				<li>
+					<h3><?php esc_html_e( 'You order', 'ember-elementor' ); ?></h3>
+					<p>
+						<?php
+						/* translators: %s: cutoff time, e.g. 8 pm */
+						echo esc_html( sprintf( __( 'Orders close at %s the night before each roast. The roast plan is built from them, so we only roast what has been bought.', 'ember-elementor' ), gmdate( 'g a', gmmktime( (int) ember_setting( 'roast_cutoff_hour', 20 ), 0, 0 ) ) ) );
