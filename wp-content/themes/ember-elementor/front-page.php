@@ -116,3 +116,29 @@ $ember_shop_url  = wc_get_page_permalink( 'shop' );
 		</div>
 	</section>
 
+	<section class="ec-subscribe" id="subscribe" aria-labelledby="ec-sub-title">
+		<div class="ec-subscribe__inner">
+			<div class="ec-subscribe__body">
+				<p class="ec-index">03</p>
+				<h2 id="ec-sub-title" class="ec-display ec-section__title">
+					<?php
+					/* translators: %d: percent */
+					echo esc_html( sprintf( __( 'Never run out. Save %d%% on every bag.', 'ember-elementor' ), $ember_discount ) );
+					?>
+				</h2>
+				<p class="ec-subscribe__lede"><?php esc_html_e( 'Choose any coffee on its product page and pick "Subscribe". A fresh bag arrives on your schedule, roasted for you that week.', 'ember-elementor' ); ?></p>
+				<ul class="ec-ticks">
+					<li><?php esc_html_e( 'Every 1, 2, 3 or 4 weeks', 'ember-elementor' ); ?></li>
+					<li><?php esc_html_e( 'Free shipping on every delivery', 'ember-elementor' ); ?></li>
+					<li><?php esc_html_e( 'Reminder email 3 days before, with one-click skip or pause', 'ember-elementor' ); ?></li>
+					<li><?php esc_html_e( 'Change grind or frequency, or cancel, from your account', 'ember-elementor' ); ?></li>
+				</ul>
+				<a class="ec-btn ec-btn--dark" href="<?php echo esc_url( $ember_shop_url ); ?>"><?php esc_html_e( 'Choose your coffee', 'ember-elementor' ); ?></a>
+			</div>
+			<?php $ember_tag = ember_site_image_tag( 'kraft-bag', array( 'alt' => __( 'A kraft coffee bag held in two hands', 'ember-elementor' ), 'sizes' => '(min-width: 900px) 45vw, 100vw' ) ); ?>
+			<?php if ( $ember_tag ) : ?>
+				<figure class="ec-subscribe__media"><?php echo $ember_tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core-escaped. ?></figure>
+			<?php endif; ?>
+		</div>
+	</section>
+
