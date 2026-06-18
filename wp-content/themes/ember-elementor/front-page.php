@@ -49,3 +49,22 @@ $ember_shop_url  = wc_get_page_permalink( 'shop' );
 		</div>
 	</section>
 
+	<section class="ec-facts-bar" aria-label="<?php esc_attr_e( 'How we work', 'ember-elementor' ); ?>">
+		<dl class="ec-facts-bar__inner">
+			<div><dt><?php esc_html_e( 'Roast days', 'ember-elementor' ); ?></dt><dd><?php echo esc_html( str_replace( ' & ', ' + ', ember_roast_days_label() ) ); ?></dd></div>
+			<div><dt><?php esc_html_e( 'Peak flavour', 'ember-elementor' ); ?></dt><dd><?php esc_html_e( '4–21 days', 'ember-elementor' ); ?></dd></div>
+			<div><dt><?php esc_html_e( 'Subscriptions', 'ember-elementor' ); ?></dt><dd>
+				<?php
+				/* translators: %d: percent */
+				echo esc_html( sprintf( __( '%d%% off, ships free', 'ember-elementor' ), $ember_discount ) );
+				?>
+			</dd></div>
+			<div><dt><?php esc_html_e( 'Free shipping', 'ember-elementor' ); ?></dt><dd>
+				<?php
+				/* translators: %s: amount */
+				echo esc_html( sprintf( __( 'Orders over %s', 'ember-elementor' ), $ember_free_ship ) );
+				?>
+			</dd></div>
+		</dl>
+	</section>
+
