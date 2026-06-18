@@ -142,3 +142,17 @@ $ember_shop_url  = wc_get_page_permalink( 'shop' );
 		</div>
 	</section>
 
+	<section class="ec-section" aria-labelledby="ec-gear-title">
+		<header class="ec-section__head">
+			<p class="ec-index">04</p>
+			<h2 id="ec-gear-title" class="ec-display ec-section__title"><?php esc_html_e( 'Brew gear', 'ember-elementor' ); ?></h2>
+			<?php
+			$ember_gear = get_term_by( 'slug', 'gear', 'product_cat' );
+			if ( $ember_gear ) :
+				?>
+				<a class="ec-link-arrow" href="<?php echo esc_url( get_term_link( $ember_gear ) ); ?>"><?php esc_html_e( 'All gear', 'ember-elementor' ); ?></a>
+			<?php endif; ?>
+		</header>
+		<?php echo do_shortcode( '[products category="gear" limit="4" columns="4" orderby="menu_order" order="ASC"]' ); ?>
+	</section>
+
