@@ -38,3 +38,21 @@ wp option update woocommerce_weight_unit "oz"
 wp option update woocommerce_calc_taxes "yes"
 wp option update woocommerce_enable_guest_checkout "no"                  # subscriptions + wholesale need accounts
 wp option update woocommerce_enable_signup_and_login_from_checkout "yes"
+wp option update woocommerce_registration_generate_password "yes"
+wp option update woocommerce_enable_myaccount_registration "yes"
+wp option update woocommerce_custom_orders_table_enabled "yes"
+wp option update woocommerce_coming_soon "no" 2>/dev/null || true
+wp wc tool run install_pages --user="$ADMIN_USER" >/dev/null || true
+wp post update "$(wp option get woocommerce_cart_page_id)" --post_content='<!-- wp:shortcode -->[woocommerce_cart]<!-- /wp:shortcode -->'
+wp post update "$(wp option get woocommerce_checkout_page_id)" --post_content='<!-- wp:shortcode -->[woocommerce_checkout]<!-- /wp:shortcode -->'
+
+step "Shipping"
+bash "$SCRIPTS/setup-shipping.sh"
+
+step "Payments"
+wp option update woocommerce_cod_settings --format=json '{"enabled":"no"}'
+wp option update woocommerce_ember_net_terms_settings --format=json '{"enabled":"yes","title":"Invoice (Net 30)","terms_days":"30"}'
+if [[ -n "${STRIPE_TEST_SECRET_KEY:-}" ]]; then
+  wp option update woocommerce_stripe_settings --format=json "$(php -r 'echo json_encode(["enabled"=>"yes","testmode"=>"yes","test_publishable_key"=>getenv("STRIPE_TEST_PUBLISHABLE_KEY"),"test_secret_key"=>getenv("STRIPE_TEST_SECRET_KEY"),"payment_request"=>"yes","saved_cards"=>"yes"]);')"
+fi
+
