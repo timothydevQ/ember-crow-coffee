@@ -35,3 +35,33 @@ return array(
 
 	'products'   => array(
 
+		/* ------------------------------------------------------- Single origin */
+		array(
+			'sku'         => 'EC-ETH-YIRGA',
+			'name'        => 'Ethiopia Yirgacheffe',
+			'category'    => 'single-origin',
+			'featured'    => true,
+			'images'      => array( 'ethiopia-yirgacheffe', 'kraft-bag' ),
+			'prices'      => array( 19, 46 ),
+			'coffee'      => array( 'origin' => 'Ethiopia', 'region' => 'Yirgacheffe, Gedeo', 'process' => 'washed', 'roast' => 2, 'altitude_m' => 2000, 'notes' => array( 'jasmine', 'bergamot', 'lemon curd' ) ),
+			'short'       => 'Floral and bright, with a tea-like body and a lemony finish.',
+			'description' => '<p>Grown by smallholders around Yirgacheffe and processed at a community washing station, this is the coffee we use to show people what a light roast can do. Expect jasmine on the nose, bergamot in the cup and a clean, lemon-curd sweetness as it cools.</p><p>Best as pour-over or filter. We roast it light enough to keep the florals and long enough that it never tastes sour.</p>',
+		),
+		array(
+			'sku'         => 'EC-KEN-NYERI',
+			'name'        => 'Kenya Nyeri',
+			'category'    => 'single-origin',
+			'featured'    => true,
+			'images'      => array( 'kenya-nyeri', 'kraft-bag' ),
+			'prices'      => array( 21, 50 ),
+			'coffee'      => array( 'origin' => 'Kenya', 'region' => 'Nyeri', 'process' => 'washed', 'roast' => 2, 'altitude_m' => 1800, 'notes' => array( 'blackcurrant', 'grapefruit', 'brown sugar' ) ),
+			'short'       => 'Juicy and structured: blackcurrant up front, brown sugar to finish.',
+			'description' => '<p>Kenyan coffees are known for a bright, savoury-sweet acidity, and this lot from the slopes of Mount Kenya is a textbook example. Blackcurrant and pink grapefruit lead, with a brown-sugar finish that rounds it out.</p><p>Brilliant as filter coffee; surprisingly good as a long black.</p>',
+		),
+		array(
+			'sku'         => 'EC-COL-HUILA',
+			'name'        => 'Colombia Huila',
+			'category'    => 'single-origin',
+			'featured'    => true,
+			'images'      => array( 'colombia-huila', 'kraft-bag' ),
+			'prices'      => array( 17, 42 ),
