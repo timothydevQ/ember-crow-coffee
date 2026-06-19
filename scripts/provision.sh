@@ -56,3 +56,26 @@ if [[ -n "${STRIPE_TEST_SECRET_KEY:-}" ]]; then
   wp option update woocommerce_stripe_settings --format=json "$(php -r 'echo json_encode(["enabled"=>"yes","testmode"=>"yes","test_publishable_key"=>getenv("STRIPE_TEST_PUBLISHABLE_KEY"),"test_secret_key"=>getenv("STRIPE_TEST_SECRET_KEY"),"payment_request"=>"yes","saved_cards"=>"yes"]);')"
 fi
 
+step "Ember settings"
+wp option update ember_core --format=json '{
+  "roast_days": [1, 4],
+  "roast_cutoff_hour": 20,
+  "subscription_discount": 10,
+  "subscription_intervals": [1, 2, 3, 4],
+  "renewal_reminder_days": 3,
+  "dunning_retry_days": [1, 3, 7],
+  "free_shipping_oz": 0,
+  "free_shipping_subtotal": 45,
+  "wholesale_min_lb": 5,
+  "wholesale_tiers": {"0": 25, "20": 30, "50": 35},
+  "delivery_zips": ["48843", "48855", "48116", "48114", "48836"],
+  "delivery_slots": {"morning": ["09:00", "12:00", 6], "afternoon": ["13:00", "17:00", 8]},
+  "delivery_days": [2, 5],
+  "delivery_lead_hours": 18
+}'
+
+step "Catalog, pages and menus"
+bash "$SCRIPTS/seed-catalog.sh"
+
+wp cache flush
+printf '\nDone → %s  |  admin: %s/wp-admin  |  mail: http://localhost:8027\n' "$SITE_URL" "$SITE_URL"
