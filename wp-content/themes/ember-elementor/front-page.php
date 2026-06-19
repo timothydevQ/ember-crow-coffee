@@ -156,3 +156,32 @@ $ember_shop_url  = wc_get_page_permalink( 'shop' );
 		<?php echo do_shortcode( '[products category="gear" limit="4" columns="4" orderby="menu_order" order="ASC"]' ); ?>
 	</section>
 
+	<section class="ec-brew-band" aria-labelledby="ec-brew-title">
+		<div class="ec-brew-band__inner">
+			<div class="ec-brew-band__body">
+				<p class="ec-index">05</p>
+				<h2 id="ec-brew-title" class="ec-display ec-section__title"><?php esc_html_e( 'Dial it in', 'ember-elementor' ); ?></h2>
+				<p><?php esc_html_e( 'Most bad coffee at home is a ratio problem. Pick a method and a dose; the calculator gives you the water.', 'ember-elementor' ); ?></p>
+				<?php echo do_shortcode( '[ember_brew_calculator]' ); ?>
+				<a class="ec-link-arrow" href="<?php echo esc_url( home_url( '/brew-guide/' ) ); ?>"><?php esc_html_e( 'Read the brew guide', 'ember-elementor' ); ?></a>
+			</div>
+			<?php $ember_tag = ember_site_image_tag( 'brew-chemex', array( 'alt' => __( 'Water poured from a kettle into a pour-over brewer', 'ember-elementor' ), 'sizes' => '(min-width: 900px) 40vw, 100vw' ) ); ?>
+			<?php if ( $ember_tag ) : ?>
+				<figure class="ec-brew-band__media"><?php echo $ember_tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core-escaped. ?></figure>
+			<?php endif; ?>
+		</div>
+	</section>
+
+	<section class="ec-wholesale" aria-labelledby="ec-ws-title">
+		<?php echo ember_site_image_tag( 'roaster-at-work', array( 'class' => 'ec-wholesale__media', 'sizes' => '100vw' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core-escaped. ?>
+		<div class="ec-wholesale__inner">
+			<p class="ec-kicker"><?php esc_html_e( 'Wholesale', 'ember-elementor' ); ?></p>
+			<h2 id="ec-ws-title" class="ec-display ec-section__title"><?php esc_html_e( 'Pour it at your café', 'ember-elementor' ); ?></h2>
+			<p><?php esc_html_e( 'Tiered pricing from 5 lb a month, Net-30 invoicing, and van delivery around Livingston County every Tuesday and Friday.', 'ember-elementor' ); ?></p>
+			<a class="ec-btn ec-btn--primary" href="<?php echo esc_url( home_url( '/wholesale/' ) ); ?>"><?php esc_html_e( 'Apply for an account', 'ember-elementor' ); ?></a>
+		</div>
+	</section>
+
+</main>
+<?php
+get_footer();
