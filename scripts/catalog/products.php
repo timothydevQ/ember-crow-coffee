@@ -13,3 +13,25 @@
  * @package EmberCrow
  */
 
+return array(
+	'categories' => array(
+		'single-origin' => array(
+			'name'        => 'Single origin',
+			'description' => 'One farm or washing station per bag, roasted to show where it was grown.',
+		),
+		'blends'        => array(
+			'name'        => 'Blends & espresso',
+			'description' => 'Consistent, forgiving coffees built for milk drinks and everyday brewing.',
+		),
+		'gear'          => array(
+			'name'        => 'Brew gear',
+			'description' => 'The short list of tools we use on the roastery bench.',
+		),
+		'wholesale'     => array(
+			'name'        => 'Wholesale',
+			'description' => 'Café packs for approved wholesale accounts.',
+		),
+	),
+
+	'products'   => array(
+
