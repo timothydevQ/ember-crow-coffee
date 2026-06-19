@@ -21,3 +21,20 @@ wp option update blog_public 0
 wp rewrite structure '/%postname%/' --hard
 wp plugin delete hello akismet 2>/dev/null || true
 
+step "Plugins + theme"
+wp plugin activate woocommerce elementor redis-cache two-factor
+wp plugin activate woocommerce-gateway-stripe woocommerce-paypal-payments 2>/dev/null || echo "  (gateway plugins missing — composer install)"
+wp plugin activate ember-core
+wp theme activate ember-elementor
+wp redis enable 2>/dev/null || true
+
+step "WooCommerce"
+wp option update woocommerce_store_address "88 Roaster Row"
+wp option update woocommerce_store_city "Howell"
+wp option update woocommerce_default_country "US:MI"
+wp option update woocommerce_store_postcode "48843"
+wp option update woocommerce_currency "USD"
+wp option update woocommerce_weight_unit "oz"
+wp option update woocommerce_calc_taxes "yes"
+wp option update woocommerce_enable_guest_checkout "no"                  # subscriptions + wholesale need accounts
+wp option update woocommerce_enable_signup_and_login_from_checkout "yes"
