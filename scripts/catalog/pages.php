@@ -44,3 +44,25 @@ $ec_wholesale = $ec_page(
 	. '<!-- wp:shortcode -->[ember_wholesale_application]<!-- /wp:shortcode -->'
 );
 
+update_option( 'show_on_front', 'page' );
+update_option( 'page_on_front', $ec_home );
+
+/* ---------- Menus ---------- */
+
+$ec_cat_url = static function ( string $slug ): string {
+	$t = get_term_by( 'slug', $slug, 'product_cat' );
+	return $t ? (string) get_term_link( $t ) : home_url( '/' );
+};
+
+$ec_menus = array(
+	'ember-primary'      => array(
+		'name'  => 'Primary',
+		'items' => array(
+			array( 'Shop', get_permalink( wc_get_page_id( 'shop' ) ) ),
+			array( 'Single origin', $ec_cat_url( 'single-origin' ) ),
+			array( 'Espresso', $ec_cat_url( 'blends' ) ),
+			array( 'Gear', $ec_cat_url( 'gear' ) ),
+			array( 'Brew guide', get_permalink( $ec_brew ) ),
+			array( 'Wholesale', get_permalink( $ec_wholesale ) ),
+		),
+	),
