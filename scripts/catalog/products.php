@@ -104,3 +104,31 @@ return array(
 			'description' => '<p>Decaffeinated using only water, temperature and time, then roasted with the same care as everything else on the menu. Toffee, almond and cocoa: nobody will know.</p>',
 		),
 
+		/* ------------------------------------------------------------- Gear */
+		array(
+			'sku'         => 'EC-GEAR-DRIPPER',
+			'name'        => 'Glass Dripper & Server',
+			'category'    => 'gear',
+			'images'      => array( 'pour-over-set' ),
+			'price'       => 42,
+			'weight'      => 28,
+			'stock'       => 24,
+			'short'       => 'Heat-resistant glass dripper with a 600 ml server. Brews one to three cups.',
+			'description' => '<p>The pour-over set we use for tastings. Borosilicate glass dripper and server, dishwasher safe. Takes standard cone filters.</p>',
+		),
+		array(
+			'sku'         => 'EC-GEAR-KETTLE',
+			'name'        => 'Gooseneck Pour-Over Kettle',
+			'category'    => 'gear',
+			'images'      => array( 'gooseneck-kettle' ),
+			'price'       => 64,
+			'weight'      => 36,
+			'stock'       => 15,
+			'short'       => 'A slow, steady pour for even extraction. 1 litre, stovetop safe.',
+			'description' => '<p>A narrow gooseneck spout gives you control over flow rate, which matters more for pour-over than almost anything else. Matte black steel with a walnut-finish handle; works on gas, electric and induction.</p>',
+		),
+		array(
+			'sku'         => 'EC-GEAR-GRINDER',
+			'name'        => 'Hand Coffee Grinder',
+			'category'    => 'gear',
+			'images'      => array( 'hand-grinder' ),
