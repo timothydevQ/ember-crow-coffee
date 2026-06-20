@@ -65,3 +65,18 @@ return array(
 			'featured'    => true,
 			'images'      => array( 'colombia-huila', 'kraft-bag' ),
 			'prices'      => array( 17, 42 ),
+			'coffee'      => array( 'origin' => 'Colombia', 'region' => 'Huila', 'process' => 'washed', 'roast' => 3, 'altitude_m' => 1700, 'notes' => array( 'red apple', 'caramel', 'milk chocolate' ) ),
+			'short'       => 'Balanced and sweet. The one everybody likes.',
+			'description' => '<p>A crowd-pleaser from the southern Andes: red apple, caramel and milk chocolate, with enough body to stand up to milk. If you are buying one coffee for a household with different tastes, buy this one.</p><p>Works in every brewer we own, from drip machine to moka pot.</p>',
+		),
+		array(
+			'sku'         => 'EC-SUM-GAYO',
+			'name'        => 'Sumatra Gayo',
+			'category'    => 'single-origin',
+			'images'      => array( 'sumatra-gayo', 'kraft-bag' ),
+			'prices'      => array( 17, 42 ),
+			'coffee'      => array( 'origin' => 'Indonesia', 'region' => 'Aceh, Gayo highlands', 'process' => 'wet-hulled', 'roast' => 4, 'altitude_m' => 1400, 'notes' => array( 'cedar', 'dark chocolate', 'brown spice' ) ),
+			'short'       => 'Heavy, earthy and low in acidity. Great with milk.',
+			'description' => '<p>Wet-hulling, the traditional process in Sumatra, gives this coffee its heavy body and low acidity. Cedar, dark chocolate and a little brown spice: a cold-morning coffee.</p><p>Excellent in a French press or with a splash of milk.</p>',
+		),
+
