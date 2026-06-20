@@ -161,3 +161,18 @@ return array(
 			'description' => '<p>Oxygen-whitened cone filters that fit our glass dripper and most size-02 brewers.</p>',
 		),
 
+		/* -------------------------------------------------------- Wholesale */
+		array(
+			'sku'         => 'EC-WHOLESALE-5LB',
+			'name'        => "Crow's Nest Espresso, 5 lb",
+			'category'    => 'wholesale',
+			'hidden'      => true,
+			'images'      => array( 'crows-nest-espresso' ),
+			'price'       => 95,
+			'weight'      => 80,
+			'coffee'      => array( 'origin' => 'Brazil & Colombia', 'region' => 'Blend', 'process' => 'natural/washed', 'roast' => 4, 'altitude_m' => 1200, 'notes' => array( 'cocoa', 'hazelnut', 'molasses' ) ),
+			'short'       => 'Café pack. Roasted to order.',
+			'description' => '',
+		),
+	),
+);
