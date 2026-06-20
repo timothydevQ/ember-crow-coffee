@@ -66,3 +66,23 @@ $ec_menus = array(
 			array( 'Wholesale', get_permalink( $ec_wholesale ) ),
 		),
 	),
+	'ember-footer-shop'  => array(
+		'name'  => 'Footer: Shop',
+		'items' => array(
+			array( 'All coffee', get_permalink( wc_get_page_id( 'shop' ) ) ),
+			array( 'Single origin', $ec_cat_url( 'single-origin' ) ),
+			array( 'Blends & espresso', $ec_cat_url( 'blends' ) ),
+			array( 'Brew gear', $ec_cat_url( 'gear' ) ),
+		),
+	),
+	'ember-footer-help'  => array(
+		'name'  => 'Footer: Help',
+		'items' => array(
+			array( 'Your account', get_permalink( wc_get_page_id( 'myaccount' ) ) ),
+			array( 'Manage subscription', wc_get_account_endpoint_url( 'coffee-subscriptions' ) ),
+			array( 'Brew guide', get_permalink( $ec_brew ) ),
+			array( 'Wholesale', get_permalink( $ec_wholesale ) ),
+		),
+	),
+);
+
