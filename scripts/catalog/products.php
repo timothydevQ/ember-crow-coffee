@@ -80,3 +80,27 @@ return array(
 			'description' => '<p>Wet-hulling, the traditional process in Sumatra, gives this coffee its heavy body and low acidity. Cedar, dark chocolate and a little brown spice: a cold-morning coffee.</p><p>Excellent in a French press or with a splash of milk.</p>',
 		),
 
+		/* --------------------------------------------------- Blends & espresso */
+		array(
+			'sku'         => 'EC-CROW-BLEND',
+			'name'        => "Crow's Nest Espresso",
+			'category'    => 'blends',
+			'featured'    => true,
+			'images'      => array( 'crows-nest-espresso', 'kraft-bag' ),
+			'prices'      => array( 16, 39 ),
+			'coffee'      => array( 'origin' => 'Brazil & Colombia', 'region' => 'Blend', 'process' => 'natural/washed', 'roast' => 4, 'altitude_m' => 1200, 'notes' => array( 'cocoa', 'hazelnut', 'molasses' ) ),
+			'short'       => 'Our house espresso. Thick crema, chocolatey shots, forgiving in any machine.',
+			'description' => '<p>A natural Brazil for body and sweetness, a washed Colombia for structure. It pulls a syrupy, cocoa-and-hazelnut shot across a wide range of grind settings, which is why most of our café partners pour it.</p><p>Also makes a very good moka pot or strong French press.</p>',
+		),
+		array(
+			'sku'         => 'EC-DECAF',
+			'name'        => 'Swiss Water Decaf',
+			'category'    => 'blends',
+			'featured'    => true,
+			'images'      => array( 'swiss-water-decaf', 'kraft-bag' ),
+			'prices'      => array( 18, 44 ),
+			'coffee'      => array( 'origin' => 'Mexico', 'region' => 'Chiapas', 'process' => 'swiss water decaf', 'roast' => 3, 'altitude_m' => 1300, 'notes' => array( 'toffee', 'almond', 'cocoa' ) ),
+			'short'       => 'All of the flavour, 99.9% caffeine-free, decaffeinated with water only.',
+			'description' => '<p>Decaffeinated using only water, temperature and time, then roasted with the same care as everything else on the menu. Toffee, almond and cocoa: nobody will know.</p>',
+		),
+
