@@ -86,3 +86,28 @@ $ec_menus = array(
 	),
 );
 
+$ec_locations = (array) get_theme_mod( 'nav_menu_locations', array() );
+foreach ( $ec_menus as $location => $menu ) {
+	$obj = wp_get_nav_menu_object( $menu['name'] );
+	$mid = $obj ? (int) $obj->term_id : (int) wp_create_nav_menu( $menu['name'] );
+	foreach ( (array) wp_get_nav_menu_items( $mid ) as $item ) {
+		wp_delete_post( $item->ID, true );
+	}
+	foreach ( $menu['items'] as $pos => [ $title, $url ] ) {
+		wp_update_nav_menu_item(
+			$mid,
+			0,
+			array(
+				'menu-item-title'    => $title,
+				'menu-item-url'      => $url,
+				'menu-item-status'   => 'publish',
+				'menu-item-type'     => 'custom',
+				'menu-item-position' => $pos + 1,
+			)
+		);
+	}
+	$ec_locations[ $location ] = $mid;
+}
+set_theme_mod( 'nav_menu_locations', $ec_locations );
+
+WP_CLI::success( 'Pages and menus ready.' );
