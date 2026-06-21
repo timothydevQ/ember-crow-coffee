@@ -114,3 +114,27 @@ foreach ( $ec_catalog['products'] as $p ) {
 		}
 	}
 
+	$product_id = $product->save();
+
+	if ( isset( $p['coffee'] ) ) {
+		update_post_meta( $product_id, '_ec_coffee', $p['coffee'] );
+		update_post_meta( $product_id, '_ec_subscribable', $is_coffee_variable ? 'yes' : 'no' );
+	}
+
+	if ( $is_coffee_variable ) {
+		// "Any grind" variation per size: grind is recorded on the line item.
+		foreach ( array( '12 oz' => array( 12, $p['prices'][0], '-12' ), '2 lb' => array( 32, $p['prices'][1], '-32' ) ) as $label => [ $oz, $price, $suffix ] ) {
+			$vid       = wc_get_product_id_by_sku( $p['sku'] . $suffix );
+			$variation = $vid ? wc_get_product( $vid ) : new WC_Product_Variation();
+			$variation->set_parent_id( $product_id );
+			$variation->set_sku( $p['sku'] . $suffix );
+			$variation->set_attributes( array( 'size' => $label ) );
+			$variation->set_regular_price( (string) $price );
+			$variation->set_weight( (string) $oz );
+			$variation->set_manage_stock( false );
+			$variation->set_status( 'publish' );
+			$variation->save();
+		}
+		WC_Product_Variable::sync( $product_id );
+	}
+
