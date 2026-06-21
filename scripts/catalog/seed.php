@@ -68,3 +68,23 @@ if ( $ec_uncat ) {
 
 /* ---------- Products ---------- */
 
+$ec_order = 0;
+foreach ( $ec_catalog['products'] as $p ) {
+	$is_coffee_variable = isset( $p['prices'] );
+	$id                 = wc_get_product_id_by_sku( $p['sku'] );
+	$product            = $id ? wc_get_product( $id ) : null;
+
+	if ( ! $product ) {
+		$product = $is_coffee_variable ? new WC_Product_Variable() : new WC_Product_Simple();
+		$product->set_sku( $p['sku'] );
+	}
+
+	$product->set_name( $p['name'] );
+	$product->set_status( 'publish' );
+	$product->set_short_description( $p['short'] );
+	$product->set_description( $p['description'] );
+	$product->set_category_ids( array( $ec_cats[ $p['category'] ] ) );
+	$product->set_featured( ! empty( $p['featured'] ) );
+	$product->set_catalog_visibility( empty( $p['hidden'] ) ? 'visible' : 'hidden' );
+	$product->set_menu_order( $ec_order++ );
+
