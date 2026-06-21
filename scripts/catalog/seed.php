@@ -138,3 +138,23 @@ foreach ( $ec_catalog['products'] as $p ) {
 		WC_Product_Variable::sync( $product_id );
 	}
 
+	WP_CLI::log( sprintf( '  %s %s', $id ? '~' : '+', $p['name'] ) );
+}
+
+// Retire SKUs from earlier versions of this seed so the catalog matches products.php.
+foreach ( array( 'EC-GEAR-V60' ) as $old ) {
+	$old_id = wc_get_product_id_by_sku( $old );
+	if ( $old_id ) {
+		wp_trash_post( $old_id );
+	}
+}
+
+/* ---------- Site imagery used by the theme (homepage sections) ---------- */
+
+$ec_site = array();
+foreach ( array( 'hero-roaster', 'roastery-cooling', 'roaster-at-work', 'brew-chemex', 'kraft-bag' ) as $name ) {
+	$ec_site[ $name ] = $ec_image( $name );
+}
+update_option( 'ember_site_images', $ec_site, false );
+
+WP_CLI::success( count( $ec_catalog['products'] ) . ' products seeded.' );
