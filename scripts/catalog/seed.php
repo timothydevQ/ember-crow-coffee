@@ -88,3 +88,29 @@ foreach ( $ec_catalog['products'] as $p ) {
 	$product->set_catalog_visibility( empty( $p['hidden'] ) ? 'visible' : 'hidden' );
 	$product->set_menu_order( $ec_order++ );
 
+	$images = array_values( array_filter( array_map( $ec_image, $p['images'] ) ) );
+	$product->set_image_id( $images[0] ?? 0 );
+	$product->set_gallery_image_ids( array_slice( $images, 1 ) );
+
+	if ( $is_coffee_variable ) {
+		$size = new WC_Product_Attribute();
+		$size->set_name( 'Size' );
+		$size->set_options( array( '12 oz', '2 lb' ) );
+		$size->set_visible( true );
+		$size->set_variation( true );
+		$grind = new WC_Product_Attribute();
+		$grind->set_name( 'Grind' );
+		$grind->set_options( array( 'Whole bean', 'Drip', 'Pour over', 'French press', 'Espresso' ) );
+		$grind->set_visible( true );
+		$grind->set_variation( true );
+		$product->set_attributes( array( $size, $grind ) );
+		$product->set_default_attributes( array( 'size' => '12 oz', 'grind' => 'Whole bean' ) );
+	} else {
+		$product->set_regular_price( (string) $p['price'] );
+		$product->set_weight( (string) $p['weight'] );
+		if ( isset( $p['stock'] ) ) {
+			$product->set_manage_stock( true );
+			$product->set_stock_quantity( $p['stock'] );
+		}
+	}
+
