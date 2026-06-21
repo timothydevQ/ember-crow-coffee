@@ -47,3 +47,24 @@ $ec_image = static function ( string $name ) use ( $ec_images ): int {
 	return (int) $id;
 };
 
+/* ---------- Categories ---------- */
+
+$ec_cats = array();
+foreach ( $ec_catalog['categories'] as $slug => $c ) {
+	$term = get_term_by( 'slug', $slug, 'product_cat' );
+	if ( $term ) {
+		wp_update_term( $term->term_id, 'product_cat', array( 'name' => $c['name'], 'description' => $c['description'] ) );
+		$ec_cats[ $slug ] = (int) $term->term_id;
+	} else {
+		$ec_cats[ $slug ] = (int) wp_insert_term( $c['name'], 'product_cat', array( 'slug' => $slug, 'description' => $c['description'] ) )['term_id'];
+	}
+}
+// WooCommerce's default "Uncategorized" should not show up in the shop navigation.
+$ec_uncat = get_term_by( 'slug', 'uncategorized', 'product_cat' );
+if ( $ec_uncat ) {
+	update_option( 'default_product_cat', $ec_cats['single-origin'] );
+	wp_delete_term( $ec_uncat->term_id, 'product_cat' );
+}
+
+/* ---------- Products ---------- */
+
