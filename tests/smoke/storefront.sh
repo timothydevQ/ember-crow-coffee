@@ -19,3 +19,17 @@ check "xmlrpc blocked"          "[[ \$(code -X POST $BASE/xmlrpc.php) =~ ^(403|4
 check "users API hidden"        "[[ \$(code $BASE/wp-json/wp/v2/users) =~ ^(401|403|404)$ ]]"
 check "bad signed link → 410"   "[[ \$(code '$BASE/?ec_link=eyJzIjoxfQ.forged') == 410 ]]"
 
+echo "Product page"
+PDP="$(curl -s "$BASE/product/colombia-huila/")"
+check "tasting notes"           "grep -q 'ec-notes' <<<\"\$PDP\""
+check "roast meter"             "grep -q 'ec-meter' <<<\"\$PDP\""
+check "roasted-to-order note"   "grep -q 'ec-roast-note' <<<\"\$PDP\""
+check "subscribe & save option" "grep -q 'name=\"ec_purchase\"' <<<\"\$PDP\""
+check "size/grind buttons"      "grep -q 'ec-option' <<<\"\$PDP\""
+check "wholesale café pack hidden from retail" "! curl -s '$BASE/shop/' | grep -q '5 lb'"
+
+echo "Brew guide"
+check "calculator renders"      "curl -s $BASE/brew-guide/ | grep -q 'data-ec-brew'"
+
+echo; echo "passed=$pass failed=$fail"
+[[ $fail -eq 0 ]]
