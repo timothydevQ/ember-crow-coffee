@@ -39,3 +39,34 @@ install -d -o www-data -g ember -m 2770 /var/log/ember
 install -d -o ember -g ember -m 700 /home/ember/.ssh
 install -m 750 -o ember -g ember "$HERE/backup.sh" "$APP/bin/backup.sh"
 
+log "PHP-FPM pool (runs as ember, not www-data)"
+install -m 644 "$HERE/php-ember.ini" /etc/php/8.3/fpm/conf.d/90-ember.ini
+cat > /etc/php/8.3/fpm/pool.d/ember.conf <<'POOL'
+[ember]
+user = ember
+group = www-data
+listen = /run/php/ember.sock
+listen.owner = www-data
+listen.group = www-data
+pm = dynamic
+pm.max_children = 12
+pm.start_servers = 3
+pm.min_spare_servers = 2
+pm.max_spare_servers = 5
+pm.max_requests = 500
+php_admin_value[open_basedir] = /srv/ember/:/tmp/:/var/log/ember/:/usr/share/php/
+php_admin_value[disable_functions] = exec,passthru,shell_exec,system,proc_open,popen
+POOL
+rm -f /etc/php/8.3/fpm/pool.d/www.conf
+systemctl restart php8.3-fpm
+
+log "MariaDB + Redis"
+mysql -e "CREATE DATABASE IF NOT EXISTS ember CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+if [[ ! -f /root/.ember-db-pass ]]; then
+  openssl rand -hex 24 > /root/.ember-db-pass && chmod 600 /root/.ember-db-pass
+fi
+DBPASS="$(cat /root/.ember-db-pass)"
+mysql -e "CREATE USER IF NOT EXISTS 'ember'@'localhost' IDENTIFIED BY '${DBPASS}'; GRANT ALL ON ember.* TO 'ember'@'localhost'; FLUSH PRIVILEGES;"
+sed -i 's/^# *maxmemory .*/maxmemory 256mb/; s/^# *maxmemory-policy .*/maxmemory-policy allkeys-lru/' /etc/redis/redis.conf
+systemctl restart redis-server
+
