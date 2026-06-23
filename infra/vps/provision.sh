@@ -107,3 +107,28 @@ AllowGroups sudo ember
 SSH
 systemctl reload ssh
 
+log "fail2ban (bans at Cloudflare edge — set CF token in /etc/fail2ban/ember-cloudflare.env)"
+install -m 644 "$HERE/fail2ban/filter.d/ember-wordpress.conf" /etc/fail2ban/filter.d/ember-wordpress.conf
+install -m 644 "$HERE/fail2ban/action.d/cloudflare-ember.conf" /etc/fail2ban/action.d/cloudflare-ember.conf
+install -m 644 "$HERE/fail2ban/jail.d/ember.local" /etc/fail2ban/jail.d/ember.local
+[[ -f /etc/fail2ban/ember-cloudflare.env ]] || install -m 600 /dev/null /etc/fail2ban/ember-cloudflare.env
+systemctl restart fail2ban
+
+log "systemd timers"
+install -m 644 "$HERE"/systemd/*.service "$HERE"/systemd/*.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now ember-cron.timer ember-backup.timer
+
+log "Log rotation"
+cat > /etc/logrotate.d/ember <<'ROT'
+/var/log/ember/*.log { weekly rotate 8 compress missingok notifempty copytruncate }
+ROT
+
+cat <<DONE
+
+✔ VPS ready. Next:
+  1. Put Cloudflare Origin CA cert + key in /etc/ssl/ember/ (terraform output) → systemctl reload nginx
+  2. Create $APP/shared/wp-config.php from infra/vps/wp-config.php.example (DB pass: /root/.ember-db-pass)
+  3. Add the deploy key to /home/ember/.ssh/authorized_keys
+  4. From your laptop: make deploy HOST=ember-vps
+DONE
