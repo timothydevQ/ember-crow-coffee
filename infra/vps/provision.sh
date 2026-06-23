@@ -70,3 +70,20 @@ mysql -e "CREATE USER IF NOT EXISTS 'ember'@'localhost' IDENTIFIED BY '${DBPASS}
 sed -i 's/^# *maxmemory .*/maxmemory 256mb/; s/^# *maxmemory-policy .*/maxmemory-policy allkeys-lru/' /etc/redis/redis.conf
 systemctl restart redis-server
 
+log "nginx"
+install -d /etc/nginx/snippets /var/cache/nginx/ember
+install -m 644 "$HERE/nginx/wordpress-common.conf" /etc/nginx/snippets/wordpress-common.conf
+install -m 644 "$HERE/nginx/fastcgi-cache.conf" /etc/nginx/snippets/fastcgi-cache.conf
+install -m 644 "$HERE/nginx/cloudflare-realip.conf" /etc/nginx/conf.d/cloudflare-realip.conf
+sed "s/__DOMAIN__/${DOMAIN}/g" "$HERE/nginx/ember.conf" > /etc/nginx/sites-available/ember.conf
+ln -sf /etc/nginx/sites-available/ember.conf /etc/nginx/sites-enabled/ember.conf
+rm -f /etc/nginx/sites-enabled/default
+install -d -m 700 /etc/ssl/ember
+# Authenticated Origin Pulls CA: nginx rejects TLS clients that aren't Cloudflare.
+curl -fsSL -o /etc/ssl/ember/cloudflare-origin-pull-ca.pem https://developers.cloudflare.com/ssl/static/authenticated_origin_pull_ca.pem
+if [[ ! -f /etc/ssl/ember/origin.pem ]]; then
+  echo "  !! Place the Cloudflare Origin CA cert/key (terraform output) at /etc/ssl/ember/origin.pem and origin.key, then: systemctl reload nginx"
+  openssl req -x509 -nodes -newkey rsa:2048 -days 7 -subj "/CN=${DOMAIN}" -keyout /etc/ssl/ember/origin.key -out /etc/ssl/ember/origin.pem 2>/dev/null
+fi
+nginx -t && systemctl reload nginx
+
