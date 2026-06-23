@@ -1,0 +1,24 @@
+<?php
+/**
+ * /srv/ember/shared/wp-config.php — lives outside releases, symlinked into each one.
+ * chmod 640, owner ember:www-data.
+ *
+ * @package Ember
+ */
+
+define( 'DB_NAME', 'ember' );
+define( 'DB_USER', 'ember' );
+define( 'DB_PASSWORD', '' );               // sudo cat /root/.ember-db-pass
+define( 'DB_HOST', 'localhost' );
+define( 'DB_CHARSET', 'utf8mb4' );
+$table_prefix = 'ec_';
+
+// https://api.wordpress.org/secret-key/1.1/salt/
+// define( 'AUTH_KEY', '…' ); … (8 keys)
+
+define( 'WP_ENVIRONMENT_TYPE', 'production' );
+define( 'WP_HOME', 'https://embercrowcoffee.com' );
+define( 'WP_SITEURL', WP_HOME . '/wp' );    // core lives in web/wp/
+define( 'WP_CONTENT_DIR', __DIR__ . '/wp-content' );
+define( 'WP_CONTENT_URL', WP_HOME . '/wp/wp-content' );
+
