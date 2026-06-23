@@ -87,3 +87,23 @@ if [[ ! -f /etc/ssl/ember/origin.pem ]]; then
 fi
 nginx -t && systemctl reload nginx
 
+log "Firewall: web only from Cloudflare, SSH only from admin"
+ufw --force reset >/dev/null
+ufw default deny incoming
+ufw default allow outgoing
+ufw allow from "$ADMIN_IP" to any port 22 proto tcp comment 'admin ssh'
+for net in $(curl -fsS https://www.cloudflare.com/ips-v4) $(curl -fsS https://www.cloudflare.com/ips-v6); do
+  ufw allow proto tcp from "$net" to any port 80,443 comment 'cloudflare'
+done
+ufw --force enable
+
+log "SSH hardening"
+cat > /etc/ssh/sshd_config.d/90-ember.conf <<'SSH'
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+MaxAuthTries 3
+AllowGroups sudo ember
+SSH
+systemctl reload ssh
+
