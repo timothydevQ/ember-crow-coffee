@@ -22,3 +22,21 @@ define( 'WP_SITEURL', WP_HOME . '/wp' );    // core lives in web/wp/
 define( 'WP_CONTENT_DIR', __DIR__ . '/wp-content' );
 define( 'WP_CONTENT_URL', WP_HOME . '/wp/wp-content' );
 
+define( 'DISALLOW_FILE_EDIT', true );
+define( 'DISALLOW_FILE_MODS', true );       // code only changes through deploy.sh
+define( 'FORCE_SSL_ADMIN', true );
+define( 'WP_DEBUG', false );
+define( 'DISABLE_WP_CRON', true );          // systemd ember-cron.timer runs every minute
+define( 'WP_REDIS_PATH', '/var/run/redis/redis-server.sock' );
+define( 'WP_REDIS_SCHEME', 'unix' );
+define( 'WP_REDIS_PREFIX', 'ember:' );
+
+define( 'EMBER_LINK_SECRET', '' );          // php -r "echo bin2hex(random_bytes(32));"
+define( 'EMBER_AUTH_LOG', '/var/log/ember/auth.log' );
+define( 'EMBER_CF_ZONE_ID', '' );
+define( 'EMBER_CF_API_TOKEN', '' );         // Zone → Cache Purge only
+
+if ( ! defined( 'ABSPATH' ) ) {
+	define( 'ABSPATH', __DIR__ . '/' );
+}
+require_once ABSPATH . 'wp-settings.php';
