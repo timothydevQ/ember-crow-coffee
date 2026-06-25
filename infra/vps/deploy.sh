@@ -22,3 +22,17 @@ R="$APP/releases/$STAMP"
 log() { printf '\033[1;33m==>\033[0m %s\n' "$*"; }
 remote() { ssh "$HOST" "$@"; }
 
+switch_to() { # atomic symlink swap + reload PHP (clears OPcache, validate_timestamps=0) + clear page cache
+  remote "ln -sfn '$1' '$APP/current.tmp' && mv -Tf '$APP/current.tmp' '$APP/current' \
+    && sudo systemctl reload php8.3-fpm && sudo find /var/cache/nginx/ember -type f -delete"
+}
+
+if [[ "$ACTION" == "--rollback" ]]; then
+  PREV="$(remote "ls -1dt $APP/releases/* | sed -n 2p")"
+  [[ -n "$PREV" ]] || { echo "No previous release."; exit 1; }
+  log "Rolling back to $PREV"
+  switch_to "$PREV"
+  remote "wp --path=$APP/current/web/wp cache flush --quiet"
+  log "Rolled back."; exit 0
+fi
+
