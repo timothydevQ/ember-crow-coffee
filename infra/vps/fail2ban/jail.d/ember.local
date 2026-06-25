@@ -1,0 +1,21 @@
+[DEFAULT]
+# Never ban yourself or Cloudflare's resolvers.
+ignoreip = 127.0.0.1/8 ::1
+
+[sshd]
+enabled  = true
+maxretry = 3
+bantime  = 1d
+
+# WordPress / WooCommerce login + XML-RPC abuse → ban at Cloudflare's edge.
+# A local firewall ban would be useless: every web request arrives from a Cloudflare IP.
+[ember-wordpress]
+enabled   = true
+filter    = ember-wordpress
+logpath   = /var/log/ember/auth.log
+backend   = auto
+maxretry  = 5
+findtime  = 10m
+bantime   = 4h
+bantime.increment = true
+action    = cloudflare-ember
