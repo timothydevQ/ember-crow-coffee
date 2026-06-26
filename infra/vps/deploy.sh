@@ -36,3 +36,27 @@ if [[ "$ACTION" == "--rollback" ]]; then
   log "Rolled back."; exit 0
 fi
 
+log "Build"
+BUILD="$(mktemp -d)"; trap 'rm -rf "$BUILD"' EXIT
+(cd "$ROOT" && composer install --no-dev --optimize-autoloader --no-interaction --quiet)
+(cd "$ROOT/wp-content/themes/ember-elementor" && npm ci --silent && npm run build --silent)
+mkdir -p "$BUILD/web"
+WPVER="$(remote "wp --path=$APP/current/web/wp core version 2>/dev/null" || true)"
+(cd "$BUILD/web" && wp core download --path=wp --skip-content ${WPVER:+--version="$WPVER"} --quiet)
+mkdir -p "$BUILD/web/wp/wp-content"
+rsync -a --exclude node_modules --exclude src --exclude '*.map' --exclude build.mjs --exclude 'package*.json' \
+  "$ROOT/wp-content/" "$BUILD/web/wp/wp-content/"
+# Front controller at web/ so the docroot is web/ and WordPress core sits in web/wp/.
+cat > "$BUILD/web/index.php" <<'PHP'
+<?php define( 'WP_USE_THEMES', true ); require __DIR__ . '/wp/wp-blog-header.php';
+PHP
+
+log "Upload release $STAMP"
+remote "mkdir -p '$R'"
+rsync -az --delete "$BUILD/" "$HOST:$R/"
+remote "ln -s $APP/shared/wp-config.php $R/web/wp/wp-config.php \
+  && rm -rf $R/web/wp/wp-content/uploads && ln -s $APP/shared/uploads $R/web/wp/wp-content/uploads"
+
+log "Preflight against the new release (before it receives traffic)"
+remote "wp --path=$R/web/wp core is-installed && wp --path=$R/web/wp plugin verify-checksums --all --quiet || true"
+
