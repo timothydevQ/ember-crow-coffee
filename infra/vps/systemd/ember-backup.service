@@ -1,0 +1,9 @@
+[Unit]
+Description=Ember: nightly DB + uploads backup to Cloudflare R2
+
+[Service]
+Type=oneshot
+User=ember
+ExecStart=/srv/ember/bin/backup.sh
+Nice=15
+IOSchedulingClass=idle
