@@ -1,0 +1,10 @@
+[Unit]
+Description=Ember nightly backup (after the last orders, before the morning roast)
+
+[Timer]
+OnCalendar=*-*-* 03:17:00
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
