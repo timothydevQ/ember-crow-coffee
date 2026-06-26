@@ -60,3 +60,25 @@ remote "ln -s $APP/shared/wp-config.php $R/web/wp/wp-config.php \
 log "Preflight against the new release (before it receives traffic)"
 remote "wp --path=$R/web/wp core is-installed && wp --path=$R/web/wp plugin verify-checksums --all --quiet || true"
 
+log "Backup DB"
+remote "wp --path=$APP/current/web/wp db export $APP/backups/pre-$STAMP.sql --quiet 2>/dev/null || true"
+
+log "Switch"
+switch_to "$R"
+trap 'log "Post-switch step failed — rolling back"; "$0" "$HOST" --rollback; exit 1' ERR
+
+log "Migrate"
+remote "cd $R && wp --path=web/wp core update-db --quiet && (wp --path=web/wp wc update --quiet || true) \
+  && wp --path=web/wp plugin activate woocommerce elementor ember-core --quiet \
+  && (wp --path=web/wp elementor flush-css --quiet || true) && wp --path=web/wp rewrite flush --quiet && wp --path=web/wp cache flush --quiet"
+
+log "Edge + smoke"
+remote "wp --path=$R/web/wp ember purge --quiet" || echo "  (Cloudflare purge not configured)"
+SITE="$(remote "wp --path=$R/web/wp option get home")"
+bash "$ROOT/tests/smoke/storefront.sh" "$SITE"
+remote "wp --path=$R/web/wp ember audit"
+trap - ERR
+
+log "Prune (keep $KEEP releases, 14 days of pre-deploy DB dumps)"
+remote "ls -1dt $APP/releases/* | tail -n +$((KEEP + 1)) | xargs -r rm -rf; find $APP/backups -name 'pre-*.sql' -mtime +14 -delete"
+log "Released $STAMP"
