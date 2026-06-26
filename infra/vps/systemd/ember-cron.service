@@ -1,0 +1,10 @@
+[Unit]
+Description=Ember: run due WordPress cron + Action Scheduler (renewals, reminders, emails)
+
+[Service]
+Type=oneshot
+User=ember
+WorkingDirectory=/srv/ember/current
+ExecStart=/usr/local/bin/wp --path=/srv/ember/current/web/wp cron event run --due-now --quiet
+ExecStart=/usr/local/bin/wp --path=/srv/ember/current/web/wp action-scheduler run --batch-size=50 --batches=4 --quiet
+Nice=10
