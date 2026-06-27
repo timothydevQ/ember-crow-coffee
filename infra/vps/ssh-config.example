@@ -1,0 +1,12 @@
+# ~/.ssh/config — GoDaddy VPS. SSH is firewalled to your ADMIN_IP (see provision.sh).
+Host ember-vps
+  HostName 203.0.113.30            # GoDaddy VPS IP (My Products → Servers)
+  User ember
+  IdentityFile ~/.ssh/ember_ed25519
+  IdentitiesOnly yes
+
+# First login (before provisioning) uses the GoDaddy-created sudo user:
+Host ember-vps-admin
+  HostName 203.0.113.30
+  User godaddy-admin-user
+  IdentityFile ~/.ssh/ember_ed25519
