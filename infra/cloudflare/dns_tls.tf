@@ -43,3 +43,24 @@ resource "cloudflare_origin_ca_certificate" "origin" {
   requested_validity = 5475 # 15 years — only Cloudflare trusts it, so it's useless to anyone bypassing the proxy
 }
 
+# Only Cloudflare (presenting its client cert) can complete TLS to the VPS.
+resource "cloudflare_authenticated_origin_pulls" "zone" {
+  zone_id = local.zone_id
+  enabled = true
+}
+
+resource "cloudflare_zone_settings_override" "site" {
+  zone_id = local.zone_id
+  settings {
+    ssl                      = "strict"
+    always_use_https         = "on"
+    automatic_https_rewrites = "on"
+    min_tls_version          = "1.2"
+    tls_1_3                  = "on"
+    http3                    = "on"
+    brotli                   = "on"
+    early_hints              = "on"
+    rocket_loader            = "off"
+    browser_cache_ttl        = 0
+  }
+}
