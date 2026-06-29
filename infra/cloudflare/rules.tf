@@ -40,3 +40,28 @@ resource "cloudflare_ruleset" "cache" {
         default = var.html_edge_ttl
       }
       browser_ttl { mode = "bypass" }
+      cache_key {
+        ignore_query_strings_order = true
+        custom_key {
+          query_string {
+            exclude = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "fbclid"]
+          }
+        }
+      }
+    }
+  }
+}
+
+# ---------- WAF ----------
+resource "cloudflare_ruleset" "waf" {
+  zone_id = local.zone_id
+  name    = "Ember WAF"
+  kind    = "zone"
+  phase   = "http_request_firewall_custom"
+
+  rules {
+    description = "Block XML-RPC, secrets, PHP in uploads"
+    expression  = "(http.request.uri.path contains \"xmlrpc.php\") or (http.request.uri.path contains \"/.env\") or (http.request.uri.path contains \"/.git\") or (http.request.uri.path contains \"wp-config\") or (http.request.uri.path contains \"/wp-content/uploads/\" and http.request.uri.path.extension eq \"php\")"
+    action      = "block"
+  }
+
