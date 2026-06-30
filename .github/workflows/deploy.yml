@@ -1,0 +1,29 @@
+name: Deploy to VPS
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]          # git tag v1.4.0 && git push --tags → production release
+
+concurrency:
+  group: ember-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production   # required reviewers + secrets live on this environment
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.3", tools: "composer:v2, wp-cli" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: SSH
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/ember_ed25519 && chmod 600 ~/.ssh/ember_ed25519
+          printf 'Host ember-vps\n  HostName %s\n  User ember\n  IdentityFile ~/.ssh/ember_ed25519\n  IdentitiesOnly yes\n' "${{ secrets.VPS_HOST }}" > ~/.ssh/config
+          echo "${{ secrets.VPS_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      # SSH is firewalled to ADMIN_IP; CI connects through Cloudflare Tunnel / a bastion or a temporary allow rule.
+      - run: ./infra/vps/deploy.sh ember-vps
