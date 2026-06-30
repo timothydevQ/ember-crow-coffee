@@ -22,3 +22,22 @@ Customer ─▶ Cloudflare ── WAF · rate limits · edge bans (from fail2ban
                                                   nightly backup.sh ─▶ Cloudflare R2
 ```
 
+## Decisions
+
+**A VPS, not shared hosting.** Subscriptions need reliable minute-level cron, a dedicated PHP pool, Redis and fail2ban. GoDaddy cPanel can't offer those predictably. The VPS is provisioned by one idempotent script (`infra/vps/provision.sh`) instead of by hand, so it's reproducible.
+
+**Immutable releases.**
+- Each deploy is a complete tree in `releases/<stamp>`. The switch is one atomic `mv -T` of the `current` symlink.
+- nginx uses `$realpath_root`, so every request resolves to exactly one release.
+- PHP-FPM is reloaded to clear OPcache, which runs with `validate_timestamps=0` for speed.
+- Rollback means pointing the symlink back: about one second, with no rebuild.
+- Uploads and `wp-config.php` live in `shared/`.
+
+**Cache-safe live content.** The roast countdown ("order in 5h 12m to make Thursday's roast") is computed in the browser from static config: roast weekdays, cutoff hour, closed dates and timezone. HTML stays fully cacheable at both layers. `tests/js` proves the JS and the PHP `RoastSchedule` agree, including across a DST change.
+
+**Pure core, thin adapters.** Every rule with business logic is a plain PHP class with no WordPress dependency, unit-tested with fixed dates. WordPress classes only connect hooks, the database and the UI to them.
+
+**Concurrency.**
+- *Renewals:* the row is claimed with an optimistic `UPDATE … WHERE status = <expected>` before creating an order, so the cron and a manual `wp ember renewals run` can't double-bill.
+- *Delivery slots:* capacity is re-checked under `GET_LOCK('ec_slot_<date+slot>')` at order creation.
+
