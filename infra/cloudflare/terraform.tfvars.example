@@ -1,0 +1,6 @@
+domain          = "embercrowcoffee.com"
+account_id      = "0123456789abcdef0123456789abcdef"
+vps_ipv4        = "203.0.113.30"
+admin_countries = ["US"]
+# export TF_VAR_cloudflare_api_token=...
+# NOTE: Terraform state contains the origin private key — keep state encrypted/remote, never commit it.
