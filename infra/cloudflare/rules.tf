@@ -65,3 +65,23 @@ resource "cloudflare_ruleset" "waf" {
     action      = "block"
   }
 
+  rules {
+    description = "Challenge wp-admin / login from outside allowed countries"
+    expression  = "((http.request.uri.path contains \"/wp-admin\" and not http.request.uri.path contains \"admin-ajax.php\") or http.request.uri.path contains \"/wp-login.php\") and not ip.geoip.country in {${join(" ", formatlist("\"%s\"", var.admin_countries))}}"
+    action      = "managed_challenge"
+  }
+
+  rules {
+    description = "Wholesale application + registration: likely bots get a challenge"
+    expression  = "(starts_with(http.request.uri.path, \"/wholesale\") or starts_with(http.request.uri.path, \"/my-account\")) and http.request.method eq \"POST\" and cf.client.bot eq false and cf.threat_score gt 14"
+    action      = "managed_challenge"
+  }
+}
+
+# Plan limits apply (Free: 1 rule / 10s period). fail2ban handles slower brute force at the edge too.
+resource "cloudflare_ruleset" "rate_limit" {
+  zone_id = local.zone_id
+  name    = "Ember rate limits"
+  kind    = "zone"
+  phase   = "http_ratelimit"
+
