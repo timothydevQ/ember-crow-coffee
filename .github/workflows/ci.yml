@@ -20,3 +20,19 @@ jobs:
       - run: vendor/bin/phpcs --report=summary
       - run: vendor/bin/phpunit --testdox
 
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Countdown parity tests (JS ↔ PHP roast schedule)
+        run: node --test tests/js/*.test.mjs
+      - working-directory: wp-content/themes/ember-elementor
+        run: npm ci && npm run build
+      - name: Bundle budget (JS ≤ 8 KB, CSS ≤ 20 KB)
+        working-directory: wp-content/themes/ember-elementor
+        run: |
+          js=$(stat -c%s dist/js/*.js); css=$(stat -c%s dist/css/*.css); echo "js=$js css=$css"
+          [ "$js" -le 8192 ] && [ "$css" -le 20480 ]
+
