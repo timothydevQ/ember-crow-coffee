@@ -85,3 +85,22 @@ resource "cloudflare_ruleset" "rate_limit" {
   kind    = "zone"
   phase   = "http_ratelimit"
 
+  rules {
+    description = "Logins + checkout submissions"
+    expression  = "(http.request.uri.path contains \"/wp-login.php\" or http.request.uri.path eq \"/my-account/\" or http.request.uri.query contains \"wc-ajax=checkout\") and http.request.method eq \"POST\""
+    action      = "managed_challenge"
+    ratelimit {
+      characteristics     = ["ip.src", "cf.colo.id"]
+      period              = 60
+      requests_per_period = 8
+      mitigation_timeout  = 600
+    }
+  }
+}
+
+# ---------- R2 bucket for nightly backups ----------
+resource "cloudflare_r2_bucket" "backups" {
+  account_id = var.account_id
+  name       = "ember-backups"
+  location   = "ENAM"
+}
