@@ -36,3 +36,26 @@ jobs:
           js=$(stat -c%s dist/js/*.js); css=$(stat -c%s dist/css/*.css); echo "js=$js css=$css"
           [ "$js" -le 8192 ] && [ "$css" -le 20480 ]
 
+  infra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform -chdir=infra/cloudflare fmt -check -recursive
+      - run: terraform -chdir=infra/cloudflare init -backend=false && terraform -chdir=infra/cloudflare validate
+      - name: Shell scripts
+        run: |
+          sudo apt-get install -y shellcheck
+          shellcheck -S warning infra/vps/*.sh scripts/*.sh tests/smoke/*.sh
+      - name: nginx config parses (production site + shared rules)
+        run: |
+          docker run --rm -v "$PWD/infra/vps/nginx:/cfg:ro" nginx:1.27-alpine sh -c '
+            mkdir -p /etc/nginx/snippets /etc/ssl/ember /var/cache/nginx/ember &&
+            cp /cfg/wordpress-common.conf /cfg/fastcgi-cache.conf /etc/nginx/snippets/ &&
+            cp /cfg/cloudflare-realip.conf /etc/nginx/conf.d/ &&
+            sed "s/__DOMAIN__/example.com/g" /cfg/ember.conf > /etc/nginx/conf.d/ember.conf &&
+            rm /etc/nginx/conf.d/default.conf &&
+            openssl req -x509 -nodes -newkey rsa:2048 -days 1 -subj /CN=x -keyout /etc/ssl/ember/origin.key -out /etc/ssl/ember/origin.pem 2>/dev/null &&
+            cp /etc/ssl/ember/origin.pem /etc/ssl/ember/cloudflare-origin-pull-ca.pem &&
+            nginx -t'
+
