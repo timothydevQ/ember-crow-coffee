@@ -59,3 +59,19 @@ jobs:
             cp /etc/ssl/ember/origin.pem /etc/ssl/ember/cloudflare-origin-pull-ca.pem &&
             nginx -t'
 
+  e2e:
+    needs: [php, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.3", tools: "composer:v2" }
+      - run: cp .env.example .env && composer install --no-dev --no-interaction
+      - run: cd wp-content/themes/ember-elementor && npm ci && npm run build
+      - run: docker compose up -d --build && sleep 25
+      - run: docker compose run --rm cli bash /scripts/provision.sh
+      - run: docker compose run --rm cli wp ember audit
+      - run: docker compose run --rm cli wp ember renewals run
+      - run: bash tests/smoke/storefront.sh http://localhost:8095
+      - if: failure()
+        run: docker compose logs --tail=200 php nginx
