@@ -41,3 +41,22 @@ Customer ─▶ Cloudflare ── WAF · rate limits · edge bans (from fail2ban
 - *Renewals:* the row is claimed with an optimistic `UPDATE … WHERE status = <expected>` before creating an order, so the cron and a manual `wp ember renewals run` can't double-bill.
 - *Delivery slots:* capacity is re-checked under `GET_LOCK('ec_slot_<date+slot>')` at order creation.
 
+**Email links.** Skip and pause links are HMAC-signed and expiring, and carry the subscription's `link_version`. Any change bumps the version, which revokes every outstanding link. GET shows a confirmation, and only POST acts, because email security scanners pre-fetch links.
+
+## Data
+
+| Table | Purpose |
+|---|---|
+| `ec_subscriptions` | Status (`active` / `paused` / `past_due` / `cancelled`), `next_renewal` (always a roast day), dunning counters, `link_version` |
+| `ec_sub_events` | Append-only history: created, renewal_created, renewed, skipped, paused, payment_pending, cancelled (with reason and actor) |
+| `ec_delivery_slots` | One booking per order; `(delivery_date, slot)` indexed for capacity counts and run sheets |
+
+Order meta holds roast-related data:
+- `_ec_roast_date`: which roast the order belongs to.
+- `_ec_renewal_of`: the subscription a renewal order came from.
+- `_ec_invoice_status`, `_ec_invoice_due`, `_ec_po_number`: Net-terms invoice tracking.
+- `_ec_delivery`: the booked delivery date and slot.
+
+Order item meta:
+- `grind`: the customer's chosen grind.
+- `_ec_sub_weeks` and `_ec_sub_id`: the subscription interval and the subscription the line belongs to.
