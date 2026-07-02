@@ -33,3 +33,23 @@ The page is printable for the roastery floor.
 
 Coffee is small and dense, so the shipping tier is set by weight, not box size:
 
+| Parcel weight (incl. 3 oz packaging) | Price |
+|---|---|
+| ≤ 16 oz (one 12 oz bag) | $5.95 |
+| ≤ 32 oz (two bags) | $7.95 |
+| ≤ 64 oz | $10.95 |
+| ≤ 96 oz (5 lb café pack) | $13.95 |
+| Heavier | + $1.35 per lb |
+
+Shipping is free for subscriptions and for retail orders of $45 or more. The rate label says when the order is roasted and shipped: "Free shipping — roasted & shipped Thu Dec 10".
+
+## Local van delivery (`ember_local_delivery` + `SlotPicker`)
+
+- **Coverage:** allow-listed Livingston County ZIP codes.
+- **Schedule:** **Tuesday and Friday**, the day after each roast, in morning (9–12, 6 stops) and afternoon (13–17, 8 stops) windows.
+- **Booking:** slots open 18 hours ahead, 10 days out. Shoppers see "2 spots left" when capacity is low.
+- **Capacity:** re-checked under a MySQL named lock when the order is placed, so two shoppers can't both take the last slot.
+- **Cancelled orders** free their slot.
+- **Driver's run sheet:** `wp ember deliveries --date=2026-12-08` lists slot, order, name, address and phone.
+
+Café pickup is available in the local zone too.
