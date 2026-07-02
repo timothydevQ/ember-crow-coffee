@@ -42,3 +42,29 @@ make backup                 # on demand; nightly via ember-backup.timer → R2 (
 2. Load it into a scratch database.
 3. Check `SELECT COUNT(*) FROM ec_subscriptions WHERE status='active'`.
 
+## Security layers
+
+| Layer | Control |
+|---|---|
+| Edge | WAF (XML-RPC, secrets, PHP in uploads), country challenge on admin, rate limits on login and checkout, **IP bans pushed by fail2ban** |
+| Transport | Full-Strict TLS with a Cloudflare Origin CA cert, **Authenticated Origin Pulls** (nginx rejects TLS clients that aren't Cloudflare) |
+| Network | UFW: 80/443 from Cloudflare ranges only, SSH from the admin IP only, key-only SSH, no root login |
+| Host | Unattended security upgrades, separate `ember` user, PHP-FPM pool with `open_basedir` and `exec`/`shell_exec` disabled |
+| WordPress | `DISALLOW_FILE_EDIT/MODS`, Two-Factor plugin, users API hidden, author scans blocked, 12-character password minimum |
+| Application | Nonces + ownership checks on every subscription action, signed/expiring/revocable email links, prepared SQL, auth log hardened against log injection |
+
+**fail2ban → Cloudflare.** Behind Cloudflare, every request reaches the server from a Cloudflare IP, so a server-side ban does nothing. Instead:
+1. The plugin writes failed logins to `/var/log/ember/auth.log` with the real client IP. nginx restores that IP only for Cloudflare's own ranges.
+2. fail2ban counts failures per IP.
+3. Its `cloudflare-ember` action creates a zone **IP Access Rule** through the API, so the attacker is blocked at the edge everywhere.
+
+## Performance
+
+| Layer | What |
+|---|---|
+| Cloudflare | Anonymous HTML 2 h, assets 1 y, Brotli, HTTP/3, Early Hints, Zaraz for third-party tags |
+| nginx | FastCGI cache 10 min with stale-while-revalidate, bypassed for sessions; gzip |
+| PHP | OPcache 256 MB with `validate_timestamps=0`, JIT, a dedicated pool, Redis over a unix socket |
+| WordPress | WooCommerce assets trimmed off non-shop pages, hero preload, WebP sub-sizes, quieter heartbeat |
+| Front end | 2.4 KB JS and 5.3 KB CSS (gzipped size is smaller), with budgets enforced in CI |
+
