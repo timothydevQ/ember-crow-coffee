@@ -68,3 +68,26 @@ wp-content/plugins/ember-core/src/
   Shipping/       WeightTiers*, WeightRateMethod
   Catalog/        CoffeeProfile*, BrewRatio*, CoffeeAdmin, BrewCalculator
   Security/       SignedLink*, AuthLog, Hardening       Performance/Optimizer
+  Integrations/   CloudflarePurge, Analytics (Zaraz)    Cli/Commands   Support/Installer, Settings
+                                                              (* = pure PHP, unit tested)
+wp-content/themes/ember-elementor/  tokens, option buttons, coffee tabs, countdown, Elementor widgets
+infra/vps/        provision.sh, deploy.sh (releases + rollback), backup.sh (R2), nginx, fail2ban, systemd
+infra/cloudflare/ Terraform (DNS, Origin CA, origin pulls, cache, WAF, rate limits, R2)
+tests/            Unit (PHP), js (Node), smoke (end-to-end)
+docs/             architecture · subscriptions & payments · roasting & fulfilment · operations · UX
+```
+
+## Docs
+
+- [Architecture](docs/architecture.md)
+- [Subscriptions, wholesale & payments](docs/subscriptions-and-payments.md)
+- [Roasting, shipping & delivery](docs/roasting-and-fulfilment.md)
+- [UX & conversion](docs/ux-conversion.md)
+- [Operations: GoDaddy VPS, Cloudflare, security, performance, plugins](docs/operations.md)
+
+## Honest notes
+
+- **Renewal payments:** automatically charging saved cards needs a gateway integration that supports tokens. The renewal engine exposes the `ember_collect_renewal_payment` filter for one. Out of the box, wholesale renewals are invoiced automatically and retail renewals get a one-click pay link with dunning. For high-volume retail subscriptions, the usual production choice is WooCommerce Subscriptions with Stripe.
+- **Configurable numbers:** roast loss (15%), shipping tiers, wholesale tiers and delivery capacity are all settings, and the values here are sensible defaults.
+- **Local stack:** the PHP image is `wordpress:7-php8.3-fpm`, because current WooCommerce requires WordPress 7. The WP-CLI container shares the PHP container's database env (table prefix `ec_`) and runs with a 512 MB memory limit, set in `docker/cli/php-cli.ini`.
+- **Plugin versions:** Composer uses `*` for WPackagist packages, and `composer.lock` pins exact versions on the first install.
