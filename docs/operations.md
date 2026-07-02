@@ -24,3 +24,21 @@
 8. **Analytics:** in the Cloudflare dashboard, enable **Zaraz** and add the GA4 tool. No code change is needed.
 9. Run `ssh ember-vps wp --path=/srv/ember/current/web/wp ember audit`.
 
+## Deploy, rollback, backups
+
+```bash
+make deploy                 # build → upload release → preflight → DB dump → atomic switch → migrate → purge → smoke → audit
+make rollback               # previous release, ~1 second
+make backup                 # on demand; nightly via ember-backup.timer → R2 (daily 14d / monthly 12m)
+```
+
+**Deploy safeguards:**
+- If anything fails *after* the switch, the script rolls back automatically.
+- The last 5 releases are kept.
+- Production deploys run from tags (`v*`) through a GitHub environment that requires reviewers.
+
+**Restore drill (do this quarterly):**
+1. `rclone copy r2:ember-backups/daily/db-<stamp>.sql.gz .`
+2. Load it into a scratch database.
+3. Check `SELECT COUNT(*) FROM ec_subscriptions WHERE status='active'`.
+
