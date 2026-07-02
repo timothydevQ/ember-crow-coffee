@@ -45,3 +45,26 @@ make provision              # 6 coffees + 5 gear items with photos, pages, menus
 open http://localhost:8095  # Mailpit on :8027
 ```
 
+```bash
+make test                                   # PHPUnit
+node --test tests/js/*.test.mjs             # countdown ↔ roast calendar parity
+make roast-plan                             # what to roast next roast day (green grams + batches)
+make renewals                               # run due subscription renewals now
+make wp ARGS="ember wholesale approve cafe@example.com --credit=2500"
+make wp ARGS="ember deliveries --date=2026-12-08"   # driver run sheet
+bash tests/smoke/storefront.sh http://localhost:8095
+```
+
+## Layout
+
+```
+docker-compose.yml + docker/      local nginx/php-fpm stack sharing nginx rules with production
+scripts/                          provision · shipping/delivery zones · catalog/ (products, pages, menus, photos)
+wp-content/plugins/ember-core/src/
+  Roasting/       RoastSchedule*, RoastPlan*, RoastHooks, RoastPlanner (admin)
+  Subscriptions/  RenewalSchedule*, Dunning*, Pricing*, Repository, ProductOption, Renewals, MyAccount, LinkController
+  Wholesale/      TierPricing*, CreditPolicy*, Accounts, PricingHooks, NetTermsGateway, Invoices
+  Delivery/       SlotPlanner*, LocalDeliveryMethod, SlotPicker
+  Shipping/       WeightTiers*, WeightRateMethod
+  Catalog/        CoffeeProfile*, BrewRatio*, CoffeeAdmin, BrewCalculator
+  Security/       SignedLink*, AuthLog, Hardening       Performance/Optimizer
