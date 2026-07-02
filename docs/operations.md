@@ -68,3 +68,22 @@ make backup                 # on demand; nightly via ember-backup.timer → R2 (
 | WordPress | WooCommerce assets trimmed off non-shop pages, hero preload, WebP sub-sizes, quieter heartbeat |
 | Front end | 2.4 KB JS and 5.3 KB CSS (gzipped size is smaller), with budgets enforced in CI |
 
+Clearing caches:
+- **Deploys** clear the nginx cache, reload PHP-FPM (which clears OPcache) and purge Cloudflare.
+- **Product edits** purge their own URLs asynchronously.
+
+## Plugins
+
+Third-party plugins are pinned with Composer and changed only through deploys (`DISALLOW_FILE_MODS`). Check for updates weekly with `composer run outdated`. Apply security releases within 48 hours, and test major WooCommerce/Elementor releases on a local copy of production first.
+
+## Launch checklist
+
+- [ ] `wp ember audit` passes
+- [ ] Test purchase: one-time, subscription, wholesale Net-30, local delivery slot
+- [ ] `wp ember renewals run` creates a renewal order on a test subscription with a backdated `next_renewal`
+- [ ] Reminder email links: skip works, a second click shows "expired"
+- [ ] Roast Planner totals match a hand count for one roast day
+- [ ] `curl -I https://<VPS-IP>` from outside Cloudflare fails (firewall plus origin pulls)
+- [ ] fail2ban: 6 bad logins from a test IP create a Cloudflare IP Access Rule
+- [ ] R2 shows last night's backup; a restore drill succeeds
+- [ ] `cf-cache-status: HIT` on a product page; `X-Ember-Cache: BYPASS` on checkout
