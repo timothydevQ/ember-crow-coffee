@@ -20,3 +20,28 @@ A WooCommerce + Elementor store for a fictional small-batch coffee roaster. It's
 
 The look is deliberately distinct from the two earlier stores. It reads like a dark roastery spec sheet:
 
+- **Palette:** espresso black `#12100e`, warm paper text `#efe7da` and one accent, ember orange `#ff6b2c`. Every text colour meets WCAG AA on its background, and body text is 15.5:1.
+- **Type:** condensed Archivo (variable width axis) for uppercase display type, and JetBrains Mono for spec labels, prices and the countdown. Both fonts are self-hosted under the OFL.
+- **Shape:** square corners, hairline rules and numbered sections (01–05). Products read like a spec line: origin · process · altitude, tasting notes, and a five-step roast meter.
+- **Roast countdown** lives in the header and a hero card, and is computed in the browser so pages stay cacheable.
+
+| Shop | Product | Cart |
+|---|---|---|
+| ![Shop](docs/screenshots/shop.jpg) | ![Product](docs/screenshots/product.jpg) | ![Cart](docs/screenshots/cart.jpg) |
+
+| Mobile home | Mobile product | Full homepage |
+|---|---|---|
+| ![Mobile home](docs/screenshots/mobile-home.jpg) | ![Mobile product](docs/screenshots/mobile-product.jpg) | [View full page](docs/screenshots/home-full.jpg) |
+
+Product and homepage photographs are Pexels stand-ins and do not show the actual products. They are credited in [scripts/catalog/images/CREDITS.md](scripts/catalog/images/CREDITS.md).
+
+## Quick start
+
+```bash
+cp .env.example .env        # set ADMIN_PASSWORD
+make up                     # nginx + php-fpm + MariaDB + Redis + Mailpit (mirrors the VPS)
+make assets
+make provision              # 6 coffees + 5 gear items with photos, pages, menus, subscriptions, wholesale, zones
+open http://localhost:8095  # Mailpit on :8027
+```
+
