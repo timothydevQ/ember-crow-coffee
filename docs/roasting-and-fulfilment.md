@@ -17,3 +17,19 @@ For a roast date, the planner combines two sources:
 - paid orders stamped for that roast
 - active subscriptions renewing that day
 
+For each coffee it then shows:
+
+| Column | Meaning |
+|---|---|
+| Bags | Units to pack |
+| Roasted (g) | Bag weights + 3% buffer (cupping, spillage, café use) |
+| Green to weigh (g) | Roasted ÷ (1 − 15% roast loss) |
+| Batches | Green ÷ roaster capacity (5 kg) |
+| Grind | e.g. "8× Whole bean, 3× Drip, 1× Espresso" |
+
+The page is printable for the roastery floor.
+
+## Shipping (`ember_weight_rate`)
+
+Coffee is small and dense, so the shipping tier is set by weight, not box size:
+
