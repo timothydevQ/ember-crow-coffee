@@ -17,3 +17,25 @@ A coffee shop earns its money on **the second, fifth and twentieth bag**. The UX
 
 ## Metrics to watch
 
+| Metric | Why |
+|---|---|
+| Subscription take rate on coffee product pages | The main revenue lever (`subscription_started` event) |
+| Skip and pause vs. cancel | Skips mean a working subscription; cancels mean a problem |
+| Cancellation reasons | Price, volume or taste, each with a different fix |
+| Renewal pay-link conversion | Dunning health |
+| Wholesale tier distribution | Are cafés close to the next tier? Use the banner copy to nudge them |
+
+## Analytics
+
+Events go to **Cloudflare Zaraz** when it's enabled: GA4 and other tags run at Cloudflare's edge, so they add no JavaScript to the page. If Zaraz isn't on, events fall back to a `dataLayer` for GTM.
+
+- **E-commerce events:** `view_item`, `begin_checkout`, `purchase`.
+- **Subscription event:** `subscription_started` with the interval.
+
+## Accessibility
+
+- Option buttons use `aria-pressed`, and the native `<select>` stays in place.
+- The roast meter has a text label (`role="img"` + `aria-label`).
+- Delivery slots are real radio inputs, styled.
+- Inputs use 16px text and touch targets are at least 44px.
+- Reduced-motion preferences are respected.
