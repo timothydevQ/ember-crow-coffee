@@ -47,8 +47,8 @@ add_action( 'wp_enqueue_scripts', static fn() => wp_dequeue_style( 'hello-elemen
 // The homepage renders its own hero, and shop pages render their own header.
 add_filter( 'hello_elementor_page_title', static fn( bool $show ): bool => $show && ! is_front_page() && ! ( function_exists( 'is_woocommerce' ) && is_woocommerce() ), 20 );
 
-// Dark UI: tell the browser so native controls (scrollbars, date pickers) match.
-add_action( 'wp_head', static fn() => print( '<meta name="color-scheme" content="dark">' . "\n" . '<meta name="theme-color" content="#12100e">' . "\n" ), 1 );
+// Light UI: native controls (scrollbars, date pickers) and the mobile browser bar match the page.
+add_action( 'wp_head', static fn() => print( '<meta name="color-scheme" content="light">' . "\n" . '<meta name="theme-color" content="#ffffff">' . "\n" ), 1 );
 
 // Favicon: the ember mark, unless a Site Icon has been set in the Customizer.
 add_action(

@@ -34,6 +34,19 @@ function ember_spec_line( WC_Product $p, bool $with_altitude = false ): string {
 	return $terms && ! is_wp_error( $terms ) ? $terms[0]->name : '';
 }
 
+/** "Tastes like jasmine, bergamot and lemon curd." */
+function ember_notes_sentence( \Ember\Core\Catalog\CoffeeProfile $c ): string {
+	$notes = array_map( 'strtolower', $c->notes );
+	if ( ! $notes ) {
+		return '';
+	}
+	$last = array_pop( $notes );
+	/* translators: 1: comma-separated notes 2: last note */
+	$list = $notes ? sprintf( __( '%1$s and %2$s', 'ember-elementor' ), implode( ', ', $notes ), $last ) : $last;
+	/* translators: %s: tasting notes */
+	return sprintf( __( 'Tastes like %s.', 'ember-elementor' ), $list );
+}
+
 /** Five-step roast scale. `$compact` is the small card version. */
 function ember_roast_meter( \Ember\Core\Catalog\CoffeeProfile $c, bool $compact = false ): string {
 	$dots = '';
@@ -87,7 +100,10 @@ add_action(
 	'woocommerce_after_shop_loop_item_title',
 	static function (): void {
 		$c = ember_coffee();
-		echo $c ? ember_roast_meter( $c, true ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in ember_roast_meter().
+		if ( $c ) {
+			/* translators: %s: roast level, e.g. Light-medium */
+			echo '<span class="ec-card-roast">' . esc_html( sprintf( __( '%s roast', 'ember-elementor' ), $c->roast_label() ) ) . '</span>';
+		}
 		echo '</div>';
 	},
 	12
@@ -232,7 +248,7 @@ add_action(
 function ember_cart_link(): string {
 	$n = WC()->cart ? WC()->cart->get_cart_contents_count() : 0;
 	return sprintf(
-		'<a class="ec-cart-link" href="%s" aria-label="%s">%s <span class="ec-cart-count">%d</span></a>',
+		'<a class="ec-cart-link" href="%1$s" aria-label="%2$s">%3$s <span class="ec-cart-count" data-count="%4$d" aria-hidden="true">%4$d</span></a>',
 		esc_url( wc_get_cart_url() ),
 		/* translators: %d: count */
 		esc_attr( sprintf( _n( 'Bag, %d item', 'Bag, %d items', $n, 'ember-elementor' ), $n ) ),

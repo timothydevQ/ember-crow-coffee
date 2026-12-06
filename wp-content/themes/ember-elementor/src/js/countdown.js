@@ -63,9 +63,11 @@ export function initCountdown(cfg) {
     const h = Math.floor(left / 3.6e6);
     const m = Math.floor((left % 3.6e6) / 6e4);
     const when = h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h` : `${h}h ${m}m`;
+    const unit = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+    const whenLong = h >= 24 ? `${unit(Math.floor(h / 24), 'day')} ${unit(h % 24, 'hour')}` : `${unit(h, 'hour')} ${unit(m, 'minute')}`;
     const slots = {
-      text: `Next roast ${weekday(r.day)} — order in ${when} to make it.`,
-      short: `Next roast ${weekday(r.day, 'short')} · ${when} to order`,
+      text: `Next roast is ${weekday(r.day)}. Order within ${whenLong} to make the batch.`,
+      short: `Next roast ${weekday(r.day)} · order within ${when}`,
       day: weekday(r.day),
       clock: when,
       deadline: `Order by ${cutoffLabel(r.cutoff)}`,

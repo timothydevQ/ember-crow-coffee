@@ -12,11 +12,7 @@ $c = $args['coffee'];
 ?>
 <div class="ec-summary">
 	<?php if ( $c->notes ) : ?>
-		<ul class="ec-notes" aria-label="<?php esc_attr_e( 'Tasting notes', 'ember-elementor' ); ?>">
-			<?php foreach ( $c->notes as $note ) : ?>
-				<li><?php echo esc_html( $note ); ?></li>
-			<?php endforeach; ?>
-		</ul>
+		<p class="ec-notes"><?php echo esc_html( ember_notes_sentence( $c ) ); ?></p>
 	<?php endif; ?>
 	<?php echo ember_roast_meter( $c ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in ember_roast_meter(). ?>
 </div>

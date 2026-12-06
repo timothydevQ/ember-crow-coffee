@@ -6,7 +6,7 @@ A WooCommerce + Elementor store for a fictional small-batch coffee roaster. It's
 
 | Skill area | Where it lives |
 |---|---|
-| **Front-end development** | Child theme with its own header/footer, homepage template and design tokens (self-hosted Archivo + JetBrains Mono), size/grind button selectors synced to WooCommerce variations, a live roast countdown computed in the browser (with Node tests proving it matches the PHP schedule, DST included), esbuild hashed assets |
+| **Front-end development** | Child theme with its own header/footer, homepage template and design tokens (self-hosted Archivo), size/grind button selectors synced to WooCommerce variations, a live roast countdown computed in the browser (with Node tests proving it matches the PHP schedule, DST included), esbuild hashed assets |
 | **Back-end development** | `ember-core` plugin: 3 custom tables, a subscription state machine with optimistic locking, Action Scheduler jobs (hourly renewals, daily reminders, invoice reminders), MySQL named locks for delivery capacity, WP-CLI commands, 38 PHPUnit tests |
 | **WordPress / WooCommerce / Elementor** | Subscribe & Save, My Account endpoint, custom payment gateway, 2 custom shipping methods, product data tab, admin Roast Planner page, 3 Elementor widgets |
 | **GoDaddy, Cloudflare, hosting** | Hardened Ubuntu VPS (nginx + PHP-FPM pool + MariaDB + Redis), **zero-downtime symlink releases with instant rollback**, Terraform: Origin CA cert, Authenticated Origin Pulls, cache rules, WAF, **R2 backups** |
@@ -18,12 +18,12 @@ A WooCommerce + Elementor store for a fictional small-batch coffee roaster. It's
 
 ## Design
 
-The look is deliberately distinct from the two earlier stores. It reads like a dark roastery spec sheet:
+The look is a bright, plain storefront that lets the coffee photography carry the warmth. It is deliberately distinct from the two earlier stores, Harbor (pine green on white, serif headings) and Rootbound (moss and terracotta on cream, rounded):
 
-- **Palette:** espresso black `#12100e`, warm paper text `#efe7da` and one accent, ember orange `#ff6b2c`. Every text colour meets WCAG AA on its background, and body text is 15.5:1.
-- **Type:** condensed Archivo (variable width axis) for uppercase display type, and JetBrains Mono for spec labels, prices and the countdown. Both fonts are self-hosted under the OFL.
-- **Shape:** square corners, hairline rules and numbered sections (01–05). Products read like a spec line: origin · process · altitude, tasting notes, and a five-step roast meter.
-- **Roast countdown** lives in the header and a hero card, and is computed in the browser so pages stay cacheable.
+- **Palette:** white pages, near-black ink and one brand colour, cobalt `#1e3ccf`, after the blue flame of the roaster's gas burner. Navy `#0f1a3a` for the announcement bar and footer. Every text colour meets WCAG AA; body text is 18:1 and muted text 6.3:1.
+- **Type:** one self-hosted family (Archivo, OFL) in sentence case, with tabular figures for prices.
+- **Content over decoration:** tasting notes read as a sentence, the roast level is a five-step scale, and the homepage explains the roast week as a timeline built from the store's real settings (cutoff day and time, roast day).
+- **Roast countdown** lives in the announcement bar and is computed in the browser, so pages stay cacheable.
 
 | Shop | Product | Cart |
 |---|---|---|

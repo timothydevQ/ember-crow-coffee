@@ -1,8 +1,8 @@
 <?php
 /**
- * Site header: wordmark, primary navigation, live roast status and bag.
+ * Announcement bar (next roast + shipping threshold) and site header: wordmark, navigation, account, bag.
  *
- * The roast status is identical HTML for every visitor (page-cache safe); src/js/countdown.js
+ * The announcement is identical HTML for every visitor (page-cache safe); src/js/countdown.js
  * fills in the next roast day and time left from the roast calendar config.
  *
  * @package EmberElementor
@@ -20,6 +20,22 @@ $ember_fallback_nav = static function (): void {
 	echo '</ul>';
 };
 ?>
+<div class="ec-announce" data-ec-countdown>
+	<div class="ec-announce__inner">
+		<?php
+		/* translators: %s: roast days, e.g. "Monday & Thursday" */
+		$ember_roasting = sprintf( __( 'Roasted to order every %s', 'ember-elementor' ), ember_roast_days_label() );
+		?>
+		<p class="ec-announce__long" data-ec-countdown-text><?php echo esc_html( $ember_roasting ); ?></p>
+		<p class="ec-announce__short" data-ec-countdown-short><?php echo esc_html( $ember_roasting ); ?></p>
+		<p class="ec-announce__extra">
+			<?php
+			/* translators: %s: amount */
+			echo esc_html( sprintf( __( 'Free shipping over %s', 'ember-elementor' ), wp_strip_all_tags( wc_price( (float) ember_setting( 'free_shipping_subtotal', 45 ), array( 'decimals' => 0 ) ) ) ) );
+			?>
+		</p>
+	</div>
+</div>
 <header class="ec-header" data-ec-header>
 	<div class="ec-header__inner">
 		<a class="ec-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home">
@@ -45,15 +61,6 @@ $ember_fallback_nav = static function (): void {
 		</nav>
 
 		<div class="ec-header__tools">
-			<p class="ec-status" data-ec-countdown>
-				<span class="ec-status__dot" aria-hidden="true"></span>
-				<span class="ec-status__text" data-ec-countdown-short>
-					<?php
-					/* translators: %s: roast days, e.g. "Monday & Thursday" */
-					echo esc_html( sprintf( __( 'Roasting %s', 'ember-elementor' ), ember_roast_days_label() ) );
-					?>
-				</span>
-			</p>
 			<?php if ( function_exists( 'wc_get_account_endpoint_url' ) ) : ?>
 				<a class="ec-header__link" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>"><?php is_user_logged_in() ? esc_html_e( 'Account', 'ember-elementor' ) : esc_html_e( 'Sign in', 'ember-elementor' ); ?></a>
 			<?php endif; ?>
