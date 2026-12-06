@@ -1,5 +1,7 @@
 # Ember & Crow Coffee Roasters
 
+[![CI](https://github.com/timothydevQ/ember-crow-coffee/actions/workflows/ci.yml/badge.svg)](https://github.com/timothydevQ/ember-crow-coffee/actions/workflows/ci.yml)
+
 A WooCommerce + Elementor store for a fictional small-batch coffee roaster. It's the third project in the series, after [Harbor Commerce](https://github.com/timothydevQ/harbor-commerce) and [Rootbound Plant Co.](https://github.com/timothydevQ/rootbound-plant-co). This one covers recurring revenue, production planning and B2B, and it runs on a **GoDaddy VPS** rather than shared hosting.
 
 ![Ember & Crow homepage](docs/screenshots/home.jpg)
@@ -16,6 +18,19 @@ A WooCommerce + Elementor store for a fictional small-batch coffee roaster. It's
 | **Product pages, journeys, checkout** | "The coffee" and "Brew guide" tabs, cups-per-bag line, delivery time-slot picker with capacity, one-click skip/pause from reminder emails, dunning with pay links |
 | **Payments, shipping, plugins** | **Net-30 invoice gateway** with credit limits and overdue blocking, subscription renewals with a pluggable charger, Stripe/PayPal, weight-tier shipping, local van delivery, Composer-pinned plugins |
 
+## In action
+
+These are recorded from the local Docker stack (`make up && make provision`).
+
+**Subscribe & Save:** pick a size and grind with the option buttons, switch to a subscription every 4 weeks, and add it to the bag. The cart shows the 10% subscription price and the roast-day shipping option.
+
+![Choosing a size, grind and subscription, then adding to the bag](docs/screenshots/demo-subscribe.gif)
+
+| Brew calculator | On a phone |
+|---|---|
+| ![The brew calculator updating the water as the method and dose change](docs/screenshots/demo-brew-calculator.gif) | ![Opening the menu, filtering the shop and opening a coffee on a phone](docs/screenshots/demo-mobile.gif) |
+| Change the method or the dose and the water updates as you type. Espresso switches to a 1:2 brew ratio with yield in grams. | Menu, shop filters and a product page at 390 px wide. |
+
 ## Design
 
 The look is a bright, plain storefront that lets the coffee photography carry the warmth. It is deliberately distinct from the two earlier stores, Harbor (pine green on white, serif headings) and Rootbound (moss and terracotta on cream, rounded):
@@ -25,13 +40,23 @@ The look is a bright, plain storefront that lets the coffee photography carry th
 - **Content over decoration:** tasting notes read as a sentence, the roast level is a five-step scale, and the homepage explains the roast week as a timeline built from the store's real settings (cutoff day and time, roast day).
 - **Roast countdown** lives in the announcement bar and is computed in the browser, so pages stay cacheable.
 
-| Shop | Product | Cart |
+| Shop | Product | Brew guide |
 |---|---|---|
-| ![Shop](docs/screenshots/shop.jpg) | ![Product](docs/screenshots/product.jpg) | ![Cart](docs/screenshots/cart.jpg) |
+| ![Shop](docs/screenshots/shop.jpg) | ![Product](docs/screenshots/product.jpg) | ![Brew guide](docs/screenshots/brew-guide.jpg) |
 
-| Mobile home | Mobile product | Full homepage |
+| Cart | Checkout | Wholesale |
 |---|---|---|
-| ![Mobile home](docs/screenshots/mobile-home.jpg) | ![Mobile product](docs/screenshots/mobile-product.jpg) | [View full page](docs/screenshots/home-full.jpg) |
+| ![Cart with a subscription and a kettle](docs/screenshots/cart.jpg) | ![Checkout](docs/screenshots/checkout.jpg) | ![Wholesale](docs/screenshots/wholesale.jpg) |
+
+| Mobile home | Mobile shop | Mobile product |
+|---|---|---|
+| ![Mobile home](docs/screenshots/mobile-home.jpg) | ![Mobile shop](docs/screenshots/mobile-shop.jpg) | ![Mobile product](docs/screenshots/mobile-product.jpg) |
+
+The whole homepage is in [one tall screenshot](docs/screenshots/home-full.jpg).
+
+**Roast Planner (WP admin):** paid orders and renewals due on a roast day become a list of what to roast. For each coffee it shows the green beans to weigh (allowing for roast loss), how many drum batches that takes, and the grinds to set up. The screenshot is built from nine demo orders placed on the local stack.
+
+![Roast Planner admin page](docs/screenshots/admin-roast-planner.jpg)
 
 Product and homepage photographs are Pexels stand-ins and do not show the actual products. They are credited in [scripts/catalog/images/CREDITS.md](scripts/catalog/images/CREDITS.md).
 
@@ -54,6 +79,13 @@ make wp ARGS="ember wholesale approve cafe@example.com --credit=2500"
 make wp ARGS="ember deliveries --date=2026-12-08"   # driver run sheet
 bash tests/smoke/storefront.sh http://localhost:8095
 ```
+
+CI runs on every push and pull request:
+
+- **PHP:** lint, WordPress coding standards (phpcs) and PHPUnit, on PHP 8.1 and 8.3.
+- **Front end:** the countdown parity tests, the esbuild build, and gzipped bundle budgets (JS ≤ 4 KB, CSS ≤ 12 KB).
+- **Infra:** `terraform fmt` and `validate`, shellcheck, and `nginx -t` on the production config.
+- **End to end:** the Docker stack is provisioned, then `wp ember audit`, a renewal run and the smoke test.
 
 ## Layout
 
