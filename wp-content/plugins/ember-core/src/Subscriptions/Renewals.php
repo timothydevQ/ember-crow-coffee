@@ -38,7 +38,11 @@ final class Renewals {
 	/** @return array{renewed:int,pending:int,failed:int} */
 	public function run(): array {
 		$now   = $this->settings->now();
-		$stats = array( 'renewed' => 0, 'pending' => 0, 'failed' => 0 );
+		$stats = array(
+			'renewed' => 0,
+			'pending' => 0,
+			'failed'  => 0,
+		);
 		// Gateways load lazily; in a cron/CLI context make sure their renewal hooks are registered.
 		WC()->payment_gateways();
 		foreach ( $this->repo->due( $now->format( 'Y-m-d' ), gmdate( 'Y-m-d H:i:s' ) ) as $sub ) {
@@ -66,8 +70,20 @@ final class Renewals {
 			return 'pending';
 		}
 
-		$order = wc_create_order( array( 'customer_id' => (int) $sub['customer_id'], 'created_via' => 'ember_renewal' ) );
-		$order->add_product( $product, (int) $sub['qty'], array( 'subtotal' => $this->settings->sub_pricing()->price( (float) $product->get_price() ) * (int) $sub['qty'], 'total' => $this->settings->sub_pricing()->price( (float) $product->get_price() ) * (int) $sub['qty'] ) );
+		$order = wc_create_order(
+			array(
+				'customer_id' => (int) $sub['customer_id'],
+				'created_via' => 'ember_renewal',
+			)
+		);
+		$order->add_product(
+			$product,
+			(int) $sub['qty'],
+			array(
+				'subtotal' => $this->settings->sub_pricing()->price( (float) $product->get_price() ) * (int) $sub['qty'],
+				'total'    => $this->settings->sub_pricing()->price( (float) $product->get_price() ) * (int) $sub['qty'],
+			)
+		);
 		foreach ( $order->get_items() as $item ) {
 			$item->add_meta_data( 'grind', (string) $sub['grind'], true );
 			$item->add_meta_data( '_ec_sub_id', $id, true );
@@ -89,7 +105,15 @@ final class Renewals {
 
 		$paid = (bool) apply_filters( 'ember_collect_renewal_payment', false, $order, $sub );
 		if ( $paid ) {
-			$this->repo->update( $id, array( 'status' => 'active', 'failures' => 0, 'first_failure_at' => null, 'retry_at' => null ) );
+			$this->repo->update(
+				$id,
+				array(
+					'status'           => 'active',
+					'failures'         => 0,
+					'first_failure_at' => null,
+					'retry_at'         => null,
+				)
+			);
 			$this->repo->log( $id, 'renewed', $order->get_id() );
 			return 'renewed';
 		}
@@ -139,7 +163,16 @@ final class Renewals {
 		}
 		$sub = $this->repo->find( $id );
 		if ( $sub && 'past_due' === $sub['status'] ) {
-			$this->repo->update( $id, array( 'status' => 'active', 'failures' => 0, 'first_failure_at' => null, 'retry_at' => null ), 'past_due' );
+			$this->repo->update(
+				$id,
+				array(
+					'status'           => 'active',
+					'failures'         => 0,
+					'first_failure_at' => null,
+					'retry_at'         => null,
+				),
+				'past_due'
+			);
 			$this->repo->log( $id, 'renewed', $order_id, 'Paid after reminder' );
 		}
 	}

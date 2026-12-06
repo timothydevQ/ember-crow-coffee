@@ -40,7 +40,13 @@ final class Commands {
 		\WP_CLI::log( "Roast plan for {$date}" );
 		$rows = array();
 		foreach ( $plan as $coffee => $r ) {
-			$rows[] = array( 'coffee' => $coffee, 'bags' => $r['bags'], 'green_g' => $r['green_g'], 'batches' => $r['batches'], 'grind' => wp_json_encode( $r['grinds'] ) );
+			$rows[] = array(
+				'coffee'  => $coffee,
+				'bags'    => $r['bags'],
+				'green_g' => $r['green_g'],
+				'batches' => $r['batches'],
+				'grind'   => wp_json_encode( $r['grinds'] ),
+			);
 		}
 		\WP_CLI\Utils\format_items( $assoc['format'] ?? 'table', $rows, array( 'coffee', 'bags', 'green_g', 'batches', 'grind' ) );
 	}
@@ -107,14 +113,18 @@ final class Commands {
 		$prod = 'production' === wp_get_environment_type();
 		$rows = array();
 		$c    = static function ( string $n, bool $ok, string $d = '', bool $crit = true ) use ( &$rows ): void {
-			$rows[] = array( 'check' => $n, 'status' => $ok ? 'ok' : ( $crit ? 'FAIL' : 'warn' ), 'detail' => $d );
+			$rows[] = array(
+				'check'  => $n,
+				'status' => $ok ? 'ok' : ( $crit ? 'FAIL' : 'warn' ),
+				'detail' => $d,
+			);
 		};
 		$c( 'HTTPS', str_starts_with( home_url(), 'https://' ), home_url(), $prod );
 		$c( 'WP_DEBUG off', ! ( $prod && WP_DEBUG ) );
 		$c( 'File editing disabled', defined( 'DISALLOW_FILE_EDIT' ) && DISALLOW_FILE_EDIT );
 		$c( 'Plugin installs disabled', ! $prod || ( defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS ), '', $prod );
 		$c( 'Link secret set', defined( 'EMBER_LINK_SECRET' ) && strlen( (string) EMBER_LINK_SECRET ) >= 32, 'signed email links', $prod );
-		$c( 'Auth log writable (fail2ban)', defined( 'EMBER_AUTH_LOG' ) && is_writable( dirname( (string) EMBER_AUTH_LOG ) ), (string) ( defined( 'EMBER_AUTH_LOG' ) ? EMBER_AUTH_LOG : '' ), false );
+		$c( 'Auth log writable (fail2ban)', defined( 'EMBER_AUTH_LOG' ) && is_writable( dirname( (string) EMBER_AUTH_LOG ) ), (string) ( defined( 'EMBER_AUTH_LOG' ) ? EMBER_AUTH_LOG : '' ), false ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- checks the real log dir that fail2ban reads, not a WP_Filesystem path.
 		$c( 'Real cron', defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON, 'systemd timer runs due actions', false );
 		$c( 'Object cache', wp_using_ext_object_cache(), '', false );
 		$c( 'Renewal job scheduled', function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( 'ember_run_renewals' ) );

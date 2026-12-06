@@ -31,10 +31,26 @@ class NetTermsGateway extends \WC_Payment_Gateway {
 
 	public function init_form_fields(): void {
 		$this->form_fields = array(
-			'enabled'     => array( 'title' => __( 'Enable', 'ember-core' ), 'type' => 'checkbox', 'default' => 'no' ),
-			'title'       => array( 'title' => __( 'Title', 'ember-core' ), 'type' => 'text', 'default' => 'Invoice (Net 30)' ),
-			'description' => array( 'title' => __( 'Description', 'ember-core' ), 'type' => 'textarea', 'default' => __( 'We\'ll email an invoice with the shipment. Pay by ACH or check within 30 days.', 'ember-core' ) ),
-			'terms_days'  => array( 'title' => __( 'Terms (days)', 'ember-core' ), 'type' => 'number', 'default' => '30' ),
+			'enabled'     => array(
+				'title'   => __( 'Enable', 'ember-core' ),
+				'type'    => 'checkbox',
+				'default' => 'no',
+			),
+			'title'       => array(
+				'title'   => __( 'Title', 'ember-core' ),
+				'type'    => 'text',
+				'default' => 'Invoice (Net 30)',
+			),
+			'description' => array(
+				'title'   => __( 'Description', 'ember-core' ),
+				'type'    => 'textarea',
+				'default' => __( 'We\'ll email an invoice with the shipment. Pay by ACH or check within 30 days.', 'ember-core' ),
+			),
+			'terms_days'  => array(
+				'title'   => __( 'Terms (days)', 'ember-core' ),
+				'type'    => 'number',
+				'default' => '30',
+			),
 		);
 	}
 
@@ -59,10 +75,17 @@ class NetTermsGateway extends \WC_Payment_Gateway {
 
 	public function payment_fields(): void {
 		$e = self::eligibility( get_current_user_id(), WC()->cart ? (float) WC()->cart->get_total( 'edit' ) : 0.0 );
-		echo wpautop( wp_kses_post( $this->description ) );
+		echo wp_kses_post( wpautop( $this->description ) );
 		/* translators: %s: amount */
 		echo '<p class="ec-credit">' . esc_html( sprintf( __( 'Available credit: %s', 'ember-core' ), wp_strip_all_tags( wc_price( $e['available'] ) ) ) ) . '</p>';
-		woocommerce_form_field( 'ec_po_number', array( 'type' => 'text', 'label' => __( 'PO number (optional)', 'ember-core' ), 'custom_attributes' => array( 'maxlength' => 40 ) ) );
+		woocommerce_form_field(
+			'ec_po_number',
+			array(
+				'type'              => 'text',
+				'label'             => __( 'PO number (optional)', 'ember-core' ),
+				'custom_attributes' => array( 'maxlength' => 40 ),
+			)
+		);
 	}
 
 	/** @param int $order_id */
@@ -78,7 +101,10 @@ class NetTermsGateway extends \WC_Payment_Gateway {
 		Invoices::open( $order, (int) $this->get_option( 'terms_days', 30 ), $po );
 		$order->update_status( 'processing', 'Invoiced on Net terms.' );
 		WC()->cart->empty_cart();
-		return array( 'result' => 'success', 'redirect' => $this->get_return_url( $order ) );
+		return array(
+			'result'   => 'success',
+			'redirect' => $this->get_return_url( $order ),
+		);
 	}
 
 	public function collect_renewal( bool $paid, \WC_Order $order ): bool {

@@ -15,7 +15,12 @@ add_action(
 			array(
 				'thumbnail_image_width' => 600,
 				'single_image_width'    => 1000,
-				'product_grid'          => array( 'default_columns' => 3, 'default_rows' => 4, 'min_columns' => 2, 'max_columns' => 4 ),
+				'product_grid'          => array(
+					'default_columns' => 3,
+					'default_rows'    => 4,
+					'min_columns'     => 2,
+					'max_columns'     => 4,
+				),
 			)
 		);
 		add_theme_support( 'wc-product-gallery-zoom' );
@@ -31,7 +36,14 @@ add_action(
 		);
 
 		// Coffee photographs best square.
-		add_filter( 'woocommerce_get_image_size_thumbnail', static fn() => array( 'width' => 600, 'height' => 600, 'crop' => 1 ) );
+		add_filter(
+			'woocommerce_get_image_size_thumbnail',
+			static fn() => array(
+				'width'  => 600,
+				'height' => 600,
+				'crop'   => 1,
+			)
+		);
 	},
 	20
 );
@@ -73,19 +85,34 @@ function ember_site_image_tag( string $name, array $attr = array() ): string {
 	if ( empty( $ids[ $name ] ) ) {
 		return '';
 	}
-	$attr = array_merge( array( 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async' ), $attr );
+	$attr = array_merge(
+		array(
+			'alt'      => '',
+			'loading'  => 'lazy',
+			'decoding' => 'async',
+		),
+		$attr
+	);
 	return (string) wp_get_attachment_image( (int) $ids[ $name ], 'full', false, $attr );
 }
 
 /** Store settings the storefront copy quotes (so marketing text never drifts from the rules). */
-function ember_setting( string $key, mixed $default = null ): mixed {
+function ember_setting( string $key, mixed $fallback = null ): mixed {
 	$cfg = (array) get_option( 'ember_core', array() );
-	return $cfg[ $key ] ?? $default;
+	return $cfg[ $key ] ?? $fallback;
 }
 
 /** "Monday & Thursday" from the configured ISO weekdays. */
 function ember_roast_days_label(): string {
-	$names = array( 1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday' );
+	$names = array(
+		1 => 'Monday',
+		2 => 'Tuesday',
+		3 => 'Wednesday',
+		4 => 'Thursday',
+		5 => 'Friday',
+		6 => 'Saturday',
+		7 => 'Sunday',
+	);
 	$days  = array_map( static fn( $d ) => $names[ (int) $d ] ?? '', (array) ember_setting( 'roast_days', array( 1, 4 ) ) );
 	return implode( ' & ', array_filter( $days ) );
 }

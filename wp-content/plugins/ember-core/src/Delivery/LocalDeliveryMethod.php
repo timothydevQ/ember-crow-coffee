@@ -22,8 +22,16 @@ class LocalDeliveryMethod extends \WC_Shipping_Method {
 		$this->method_description   = __( 'Scheduled time-slot delivery for nearby ZIP codes.', 'ember-core' );
 		$this->supports             = array( 'shipping-zones', 'instance-settings', 'instance-settings-modal' );
 		$this->instance_form_fields = array(
-			'title' => array( 'title' => __( 'Title', 'ember-core' ), 'type' => 'text', 'default' => __( 'Local delivery by our van', 'ember-core' ) ),
-			'cost'  => array( 'title' => __( 'Cost', 'ember-core' ), 'type' => 'price', 'default' => '4' ),
+			'title' => array(
+				'title'   => __( 'Title', 'ember-core' ),
+				'type'    => 'text',
+				'default' => __( 'Local delivery by our van', 'ember-core' ),
+			),
+			'cost'  => array(
+				'title'   => __( 'Cost', 'ember-core' ),
+				'type'    => 'price',
+				'default' => '4',
+			),
 		);
 		$this->init_settings();
 		$this->title   = (string) $this->get_option( 'title' );

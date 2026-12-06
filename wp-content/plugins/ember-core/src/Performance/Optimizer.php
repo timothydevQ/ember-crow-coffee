@@ -18,13 +18,16 @@ final class Optimizer {
 		add_filter( 'heartbeat_settings', static fn( array $s ) => array_merge( $s, array( 'interval' => 60 ) ) );
 		add_filter( 'action_scheduler_retention_period', static fn() => 14 * DAY_IN_SECONDS ); // subscription history matters
 		add_filter( 'big_image_size_threshold', static fn() => 2048 );
-		add_filter( 'image_editor_output_format', static function ( array $f ): array {
-			if ( wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) ) ) {
-				$f['image/jpeg'] = 'image/webp';
-				$f['image/png']  = 'image/webp';
+		add_filter(
+			'image_editor_output_format',
+			static function ( array $f ): array {
+				if ( wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) ) ) {
+					$f['image/jpeg'] = 'image/webp';
+					$f['image/png']  = 'image/webp';
+				}
+				return $f;
 			}
-			return $f;
-		} );
+		);
 		remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
 		remove_action( 'wp_print_styles', 'print_emoji_styles' );
 	}

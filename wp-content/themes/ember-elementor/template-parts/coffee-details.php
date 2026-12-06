@@ -11,11 +11,11 @@ defined( 'ABSPATH' ) || exit;
 $c    = $args['coffee'];
 $rows = array_filter(
 	array(
-		__( 'Origin', 'ember-elementor' )   => $c->origin,
-		__( 'Region', 'ember-elementor' )   => $c->region,
-		__( 'Process', 'ember-elementor' )  => ucfirst( $c->process ),
-		__( 'Altitude', 'ember-elementor' ) => $c->altitude_m ? number_format_i18n( $c->altitude_m ) . ' m' : '',
-		__( 'Roast', 'ember-elementor' )    => $c->roast_label(),
+		__( 'Origin', 'ember-elementor' )      => $c->origin,
+		__( 'Region', 'ember-elementor' )      => $c->region,
+		__( 'Process', 'ember-elementor' )     => ucfirst( $c->process ),
+		__( 'Altitude', 'ember-elementor' )    => $c->altitude_m ? number_format_i18n( $c->altitude_m ) . ' m' : '',
+		__( 'Roast', 'ember-elementor' )       => $c->roast_label(),
 		__( 'Tastes like', 'ember-elementor' ) => implode( ', ', $c->notes ),
 	)
 );

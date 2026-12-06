@@ -119,7 +119,7 @@ final class Accounts {
 			return;
 		}
 		$status = sanitize_key( wp_unslash( $_POST['ec_ws_status'] ?? 'none' ) );
-		$credit = (float) ( $_POST['ec_credit'] ?? 0 );
+		$credit = (float) sanitize_text_field( wp_unslash( $_POST['ec_credit'] ?? '0' ) );
 		if ( 'approved' === $status && ! self::is_wholesale( $user_id ) ) {
 			self::approve( $user_id, $credit );
 			return;

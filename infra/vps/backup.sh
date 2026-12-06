@@ -12,7 +12,7 @@ TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 BUCKET="${EMBER_BACKUP_BUCKET:-r2:ember-backups}"
 
 $WP db export --single-transaction "$TMP/db.sql"
-tail -n 1 "$TMP/db.sql" | grep -q "Dump completed" || { echo "DB dump incomplete" >&2; exit 1; }
+grep -q "Dump completed" <<<"$(tail -n 1 "$TMP/db.sql")" || { echo "DB dump incomplete" >&2; exit 1; }
 # Business-critical tables must be present (subscriptions = recurring revenue).
 grep -q "ec_subscriptions" "$TMP/db.sql" || { echo "subscriptions table missing from dump" >&2; exit 1; }
 gzip -9 "$TMP/db.sql"

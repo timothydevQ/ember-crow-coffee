@@ -24,7 +24,10 @@ final class Installer {
 		add_role(
 			'ec_wholesale',
 			__( 'Wholesale customer', 'ember-core' ),
-			array( 'read' => true, 'ec_wholesale' => true )
+			array(
+				'read'         => true,
+				'ec_wholesale' => true,
+			)
 		);
 		add_option( Settings::OPTION, Settings::defaults() );
 		flush_rewrite_rules();

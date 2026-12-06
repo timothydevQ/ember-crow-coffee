@@ -43,7 +43,13 @@ final class SlotPlanner {
 				}
 				$left = (int) $cap - (int) ( $booked[ $day->format( 'Y-m-d' ) . '|' . $key ] ?? 0 );
 				if ( $left > 0 ) {
-					$out[] = array( 'date' => $day->format( 'Y-m-d' ), 'slot' => (string) $key, 'start' => $start, 'end' => $end, 'remaining' => $left );
+					$out[] = array(
+						'date'      => $day->format( 'Y-m-d' ),
+						'slot'      => (string) $key,
+						'start'     => $start,
+						'end'       => $end,
+						'remaining' => $left,
+					);
 				}
 			}
 		}

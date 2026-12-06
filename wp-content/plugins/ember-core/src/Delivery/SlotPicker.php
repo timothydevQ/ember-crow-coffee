@@ -80,7 +80,7 @@ final class SlotPicker {
 			return;
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the checkout nonce.
-		$raw = sanitize_text_field( wp_unslash( $_POST['ec_slot'] ?? '' ) );
+		$raw             = sanitize_text_field( wp_unslash( $_POST['ec_slot'] ?? '' ) );
 		[ $date, $slot ] = array_pad( explode( '|', $raw ), 2, '' );
 		if ( ! $this->settings->slots()->is_available( $date, $slot, $this->settings->now(), $this->booked() ) ) {
 			$errors->add( 'ec_slot', esc_html__( 'Please choose an available delivery window.', 'ember-core' ) );
@@ -100,13 +100,21 @@ final class SlotPicker {
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		[ $date, $slot ] = array_pad( explode( '|', sanitize_text_field( wp_unslash( $_POST['ec_slot'] ?? '' ) ) ), 2, '' );
-		$lock = 'ec_slot_' . md5( $date . $slot );
+		$lock            = 'ec_slot_' . md5( $date . $slot );
 		$wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $lock ) );
 		try {
 			if ( ! $this->settings->slots()->is_available( $date, $slot, $this->settings->now(), $this->booked() ) ) {
 				throw new \Exception( esc_html__( 'That delivery window just filled up. Please pick another.', 'ember-core' ) );
 			}
-			$wpdb->replace( $wpdb->prefix . 'ec_delivery_slots', array( 'order_id' => $order_id, 'delivery_date' => $date, 'slot' => $slot, 'created_at' => current_time( 'mysql', true ) ) );
+			$wpdb->replace(
+				$wpdb->prefix . 'ec_delivery_slots',
+				array(
+					'order_id'      => $order_id,
+					'delivery_date' => $date,
+					'slot'          => $slot,
+					'created_at'    => current_time( 'mysql', true ),
+				)
+			);
 		} finally {
 			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
 		}
@@ -150,7 +158,13 @@ final class SlotPicker {
 		foreach ( (array) $rows as $r ) {
 			$o = wc_get_order( (int) $r['order_id'] );
 			if ( $o ) {
-				$out[] = array( 'order' => $o->get_id(), 'slot' => $r['slot'], 'name' => $o->get_formatted_shipping_full_name(), 'address' => wp_strip_all_tags( str_replace( '<br/>', ', ', (string) $o->get_formatted_shipping_address() ) ), 'phone' => $o->get_billing_phone() );
+				$out[] = array(
+					'order'   => $o->get_id(),
+					'slot'    => $r['slot'],
+					'name'    => $o->get_formatted_shipping_full_name(),
+					'address' => wp_strip_all_tags( str_replace( '<br/>', ', ', (string) $o->get_formatted_shipping_address() ) ),
+					'phone'   => $o->get_billing_phone(),
+				);
 			}
 		}
 		return $out;

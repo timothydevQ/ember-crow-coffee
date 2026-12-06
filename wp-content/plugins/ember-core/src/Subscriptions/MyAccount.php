@@ -45,7 +45,7 @@ final class MyAccount {
 		check_admin_referer( 'ec_sub_manage' );
 		$id  = absint( $_POST['ec_sub_id'] ?? 0 );
 		$sub = $this->repo->find( $id );
-		if ( ! $sub || (int) $sub['customer_id'] !== get_current_user_id() ) {
+		if ( ! $sub || get_current_user_id() !== (int) $sub['customer_id'] ) {
 			wc_add_notice( __( 'Subscription not found.', 'ember-core' ), 'error' );
 			return;
 		}
@@ -63,13 +63,26 @@ final class MyAccount {
 				break;
 			case 'pause':
 				$new = $s->renewals()->pause( $next, $s->now(), 4 );
-				$this->repo->update( $id, array( 'status' => 'paused', 'next_renewal' => $new->format( 'Y-m-d' ) ) );
+				$this->repo->update(
+					$id,
+					array(
+						'status'       => 'paused',
+						'next_renewal' => $new->format( 'Y-m-d' ),
+					)
+				);
 				$this->repo->log( $id, 'paused', null, 'until ' . $new->format( 'Y-m-d' ), 'customer' );
 				wc_add_notice( __( 'Paused for 4 weeks. Resume anytime.', 'ember-core' ) );
 				break;
 			case 'resume':
 				$new = $s->roasts()->next_roast( $s->now() );
-				$this->repo->update( $id, array( 'status' => 'active', 'next_renewal' => max( $new, $next )->format( 'Y-m-d' ) ), 'paused' );
+				$this->repo->update(
+					$id,
+					array(
+						'status'       => 'active',
+						'next_renewal' => max( $new, $next )->format( 'Y-m-d' ),
+					),
+					'paused'
+				);
 				$this->repo->log( $id, 'resumed', null, '', 'customer' );
 				wc_add_notice( __( 'Welcome back! Your subscription is active again.', 'ember-core' ) );
 				break;
@@ -77,14 +90,26 @@ final class MyAccount {
 				$grind = sanitize_text_field( wp_unslash( $_POST['ec_grind'] ?? '' ) );
 				$w     = absint( $_POST['ec_weeks'] ?? 0 );
 				if ( in_array( $grind, self::GRINDS, true ) && in_array( $w, $s->ints( 'subscription_intervals' ), true ) ) {
-					$this->repo->update( $id, array( 'grind' => $grind, 'interval_weeks' => $w ) );
+					$this->repo->update(
+						$id,
+						array(
+							'grind'          => $grind,
+							'interval_weeks' => $w,
+						)
+					);
 					$this->repo->log( $id, 'updated', null, "{$grind}, every {$w}w", 'customer' );
 					wc_add_notice( __( 'Subscription updated.', 'ember-core' ) );
 				}
 				break;
 			case 'cancel':
 				// Revoke outstanding email links too.
-				$this->repo->update( $id, array( 'status' => 'cancelled', 'link_version' => (int) $sub['link_version'] + 1 ) );
+				$this->repo->update(
+					$id,
+					array(
+						'status'       => 'cancelled',
+						'link_version' => (int) $sub['link_version'] + 1,
+					)
+				);
 				$this->repo->log( $id, 'cancelled', null, sanitize_text_field( wp_unslash( $_POST['ec_reason'] ?? '' ) ), 'customer' );
 				wc_add_notice( __( 'Cancelled. Thanks for drinking with us — come back anytime.', 'ember-core' ) );
 				break;

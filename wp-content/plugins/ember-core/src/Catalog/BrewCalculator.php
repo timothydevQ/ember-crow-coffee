@@ -18,7 +18,16 @@ final class BrewCalculator {
 
 	public function render( $atts = array() ): string {
 		$atts = shortcode_atts( array( 'method' => 'pour_over' ), (array) $atts );
-		wp_enqueue_script( 'ember-brew', EMBER_URL . 'assets/js/brew-calculator.js', array(), EMBER_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		wp_enqueue_script(
+			'ember-brew',
+			EMBER_URL . 'assets/js/brew-calculator.js',
+			array(),
+			EMBER_VERSION,
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
 		wp_localize_script( 'ember-brew', 'EmberBrew', array( 'methods' => BrewRatio::to_json_config() ) );
 		wp_enqueue_style( 'ember', EMBER_URL . 'assets/css/ember.css', array(), EMBER_VERSION );
 

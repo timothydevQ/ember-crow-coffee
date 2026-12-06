@@ -13,7 +13,12 @@ final class WeightTiers {
 	public const PACKAGING_OZ = 3.0; // mailer + valve-bag overhead per shipment
 
 	/** max oz (inclusive, after packaging) => price */
-	private const TIERS = array( 16 => 5.95, 32 => 7.95, 64 => 10.95, 96 => 13.95 );
+	private const TIERS       = array(
+		16 => 5.95,
+		32 => 7.95,
+		64 => 10.95,
+		96 => 13.95,
+	);
 	private const PER_LB_OVER = 1.35;
 
 	/**
@@ -23,12 +28,20 @@ final class WeightTiers {
 		$oz = max( 0.0, $contents_oz ) + self::PACKAGING_OZ;
 		foreach ( self::TIERS as $max => $price ) {
 			if ( $oz <= $max ) {
-				return array( 'oz' => $oz, 'price' => $price, 'tier' => "up to {$max} oz" );
+				return array(
+					'oz'    => $oz,
+					'price' => $price,
+					'tier'  => "up to {$max} oz",
+				);
 			}
 		}
 		$max_tier = array_key_last( self::TIERS );
 		$extra_lb = (int) ceil( ( $oz - $max_tier ) / 16 );
-		return array( 'oz' => $oz, 'price' => round( self::TIERS[ $max_tier ] + $extra_lb * self::PER_LB_OVER, 2 ), 'tier' => 'heavy' );
+		return array(
+			'oz'    => $oz,
+			'price' => round( self::TIERS[ $max_tier ] + $extra_lb * self::PER_LB_OVER, 2 ),
+			'tier'  => 'heavy',
+		);
 	}
 
 	/** Free shipping for subscriptions, or retail orders over the threshold. */

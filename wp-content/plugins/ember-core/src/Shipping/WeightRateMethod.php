@@ -23,7 +23,11 @@ class WeightRateMethod extends \WC_Shipping_Method {
 		$this->method_description   = __( 'Weight-tier parcel rates. Free for subscriptions and orders over the threshold.', 'ember-core' );
 		$this->supports             = array( 'shipping-zones', 'instance-settings', 'instance-settings-modal' );
 		$this->instance_form_fields = array(
-			'title' => array( 'title' => __( 'Title', 'ember-core' ), 'type' => 'text', 'default' => __( 'Shipping', 'ember-core' ) ),
+			'title' => array(
+				'title'   => __( 'Title', 'ember-core' ),
+				'type'    => 'text',
+				'default' => __( 'Shipping', 'ember-core' ),
+			),
 		);
 		$this->init_settings();
 		$this->title   = (string) $this->get_option( 'title' );
@@ -55,7 +59,10 @@ class WeightRateMethod extends \WC_Shipping_Method {
 				'label'     => sprintf( __( '%1$s — roasted & shipped %2$s', 'ember-core' ), $free ? __( 'Free shipping', 'ember-core' ) : $this->title, wp_date( 'D M j', $roast->getTimestamp() ) ),
 				'cost'      => $free ? 0 : $quote['price'],
 				'package'   => $package,
-				'meta_data' => array( 'parcel_oz' => round( $quote['oz'], 1 ), 'tier' => $quote['tier'] ),
+				'meta_data' => array(
+					'parcel_oz' => round( $quote['oz'], 1 ),
+					'tier'      => $quote['tier'],
+				),
 			)
 		);
 	}

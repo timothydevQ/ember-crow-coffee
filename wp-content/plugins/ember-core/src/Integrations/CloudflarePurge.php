@@ -65,7 +65,10 @@ final class CloudflarePurge {
 			'https://api.cloudflare.com/client/v4/zones/' . rawurlencode( EMBER_CF_ZONE_ID ) . '/purge_cache',
 			array(
 				'timeout' => 15,
-				'headers' => array( 'Authorization' => 'Bearer ' . EMBER_CF_API_TOKEN, 'Content-Type' => 'application/json' ),
+				'headers' => array(
+					'Authorization' => 'Bearer ' . EMBER_CF_API_TOKEN,
+					'Content-Type'  => 'application/json',
+				),
 				'body'    => wp_json_encode( null === $urls ? array( 'purge_everything' => true ) : array( 'files' => array_values( $urls ) ) ),
 			)
 		);

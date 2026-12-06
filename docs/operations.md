@@ -66,7 +66,7 @@ make backup                 # on demand; nightly via ember-backup.timer → R2 (
 | nginx | FastCGI cache 10 min with stale-while-revalidate, bypassed for sessions; gzip |
 | PHP | OPcache 256 MB with `validate_timestamps=0`, JIT, a dedicated pool, Redis over a unix socket |
 | WordPress | WooCommerce assets trimmed off non-shop pages, hero preload, WebP sub-sizes, quieter heartbeat |
-| Front end | 2.4 KB JS and 5.3 KB CSS (gzipped size is smaller), with budgets enforced in CI |
+| Front end | 1.6 KB JS and 7.8 KB CSS gzipped (3.2 KB and 39 KB minified), with gzipped budgets of 4 KB and 12 KB enforced in CI |
 
 Clearing caches:
 - **Deploys** clear the nginx cache, reload PHP-FPM (which clears OPcache) and purge Cloudflare.

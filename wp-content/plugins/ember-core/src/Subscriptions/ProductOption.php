@@ -45,7 +45,16 @@ final class ProductOption {
 		$intervals = $this->settings->ints( 'subscription_intervals' );
 		$retail    = (float) wc_get_price_to_display( $product );
 		$saving    = $this->settings->sub_pricing()->yearly_saving( $retail, 2, 5.95 );
-		wp_enqueue_script( 'ember-subscribe', EMBER_URL . 'assets/js/subscribe.js', array(), EMBER_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		wp_enqueue_script(
+			'ember-subscribe',
+			EMBER_URL . 'assets/js/subscribe.js',
+			array(),
+			EMBER_VERSION,
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
 		?>
 		<fieldset class="ec-purchase" data-ec-purchase>
 			<legend class="screen-reader-text"><?php esc_html_e( 'Purchase option', 'ember-core' ); ?></legend>
@@ -78,7 +87,7 @@ final class ProductOption {
 	/** @param array<string,mixed> $data */
 	public function cart_data( array $data, int $product_id ): array {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- add-to-cart form; values are whitelisted.
-		if ( 'sub' !== ( $_POST['ec_purchase'] ?? '' ) ) {
+		if ( 'sub' !== sanitize_key( wp_unslash( $_POST['ec_purchase'] ?? '' ) ) ) {
 			return $data;
 		}
 		$weeks = absint( $_POST['ec_interval'] ?? 0 );
@@ -105,7 +114,10 @@ final class ProductOption {
 	public function display( array $display, array $item ): array {
 		if ( ! empty( $item['ec_sub'] ) ) {
 			/* translators: %d: weeks */
-			$display[] = array( 'name' => __( 'Subscription', 'ember-core' ), 'value' => esc_html( sprintf( _n( 'Every %d week', 'Every %d weeks', $item['ec_sub']['weeks'], 'ember-core' ), $item['ec_sub']['weeks'] ) ) );
+			$display[] = array(
+				'name'  => __( 'Subscription', 'ember-core' ),
+				'value' => esc_html( sprintf( /* translators: %d: weeks between deliveries */ _n( 'Every %d week', 'Every %d weeks', $item['ec_sub']['weeks'], 'ember-core' ), $item['ec_sub']['weeks'] ) ),
+			);
 		}
 		return $display;
 	}

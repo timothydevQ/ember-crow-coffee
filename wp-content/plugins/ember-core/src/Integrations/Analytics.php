@@ -26,18 +26,36 @@ final class Analytics {
 	}
 
 	private static function item( \WC_Product $p, int $qty = 1, ?float $price = null ): array {
-		return array( 'item_id' => $p->get_sku() ?: (string) $p->get_id(), 'item_name' => $p->get_name(), 'price' => round( $price ?? (float) wc_get_price_to_display( $p ), 2 ), 'quantity' => $qty );
+		return array(
+			'item_id'   => $p->get_sku() ?: (string) $p->get_id(),
+			'item_name' => $p->get_name(),
+			'price'     => round( $price ?? (float) wc_get_price_to_display( $p ), 2 ),
+			'quantity'  => $qty,
+		);
 	}
 
 	public function view_item(): void {
 		global $product;
 		if ( $product instanceof \WC_Product ) {
-			$this->events[] = array( 'view_item', array( 'currency' => get_woocommerce_currency(), 'value' => (float) wc_get_price_to_display( $product ), 'items' => array( self::item( $product ) ) ) );
+			$this->events[] = array(
+				'view_item',
+				array(
+					'currency' => get_woocommerce_currency(),
+					'value'    => (float) wc_get_price_to_display( $product ),
+					'items'    => array( self::item( $product ) ),
+				),
+			);
 		}
 	}
 
 	public function begin_checkout(): void {
-		$this->events[] = array( 'begin_checkout', array( 'currency' => get_woocommerce_currency(), 'value' => (float) WC()->cart->get_total( 'edit' ) ) );
+		$this->events[] = array(
+			'begin_checkout',
+			array(
+				'currency' => get_woocommerce_currency(),
+				'value'    => (float) WC()->cart->get_total( 'edit' ),
+			),
+		);
 	}
 
 	public function purchase( int $order_id ): void {
@@ -56,9 +74,24 @@ final class Analytics {
 				$subs[] = (int) $i->get_meta( '_ec_sub_weeks' );
 			}
 		}
-		$this->events[] = array( 'purchase', array( 'transaction_id' => $o->get_order_number(), 'currency' => $o->get_currency(), 'value' => (float) $o->get_total(), 'shipping' => (float) $o->get_shipping_total(), 'items' => $items ) );
+		$this->events[] = array(
+			'purchase',
+			array(
+				'transaction_id' => $o->get_order_number(),
+				'currency'       => $o->get_currency(),
+				'value'          => (float) $o->get_total(),
+				'shipping'       => (float) $o->get_shipping_total(),
+				'items'          => $items,
+			),
+		);
 		foreach ( $subs as $weeks ) {
-			$this->events[] = array( 'subscription_started', array( 'interval_weeks' => $weeks, 'value' => (float) $o->get_total() ) );
+			$this->events[] = array(
+				'subscription_started',
+				array(
+					'interval_weeks' => $weeks,
+					'value'          => (float) $o->get_total(),
+				),
+			);
 		}
 		$o->update_meta_data( '_ec_tracked', time() );
 		$o->save();

@@ -13,6 +13,20 @@
         <exclude name="WordPress.Files.FileName"/>  <!-- PSR-4 class files in the plugin -->
     </rule>
     <rule ref="WordPress.Security"/>
+    <!-- Capabilities registered by WooCommerce, plus the wholesale role's own. -->
+    <rule ref="WordPress.WP.Capabilities">
+        <properties>
+            <property name="custom_capabilities" type="array">
+                <element value="edit_shop_orders"/>
+                <element value="manage_woocommerce"/>
+                <element value="ec_wholesale"/>
+            </property>
+        </properties>
+    </rule>
+    <!-- `$a ?: $b` is used deliberately for "first non-empty" fallbacks (parent product id, empty meta). -->
+    <rule ref="Universal.Operators.DisallowShortTernary">
+        <severity>0</severity>
+    </rule>
     <rule ref="WordPress.WP.I18n">
         <properties>
             <property name="text_domain" type="array">

@@ -40,7 +40,12 @@ final class Invoices {
 		$args = array(
 			'limit'      => -1,
 			'status'     => array( 'processing', 'completed', 'on-hold' ),
-			'meta_query' => array( array( 'key' => '_ec_invoice_status', 'value' => 'open' ) ), // phpcs:ignore WordPress.DB.SlowDBQuery
+			'meta_query' => array(
+				array(
+					'key'   => '_ec_invoice_status',
+					'value' => 'open',
+				),
+			), // phpcs:ignore WordPress.DB.SlowDBQuery
 		);
 		if ( $user_id ) {
 			$args['customer_id'] = $user_id;

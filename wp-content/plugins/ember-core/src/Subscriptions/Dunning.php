@@ -28,7 +28,11 @@ final class Dunning {
 			throw new \InvalidArgumentException( 'Call only after at least one failure.' );
 		}
 		if ( ! isset( $this->retry_days[ $idx ] ) ) {
-			return array( 'action' => 'cancel', 'retry_at' => null, 'attempts_left' => 0 );
+			return array(
+				'action'        => 'cancel',
+				'retry_at'      => null,
+				'attempts_left' => 0,
+			);
 		}
 		return array(
 			'action'        => 'retry',

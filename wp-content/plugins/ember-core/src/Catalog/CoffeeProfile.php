@@ -9,7 +9,13 @@ namespace Ember\Core\Catalog;
 
 final class CoffeeProfile {
 
-	public const ROAST_LABELS = array( 1 => 'Light', 2 => 'Light-medium', 3 => 'Medium', 4 => 'Medium-dark', 5 => 'Dark' );
+	public const ROAST_LABELS = array(
+		1 => 'Light',
+		2 => 'Light-medium',
+		3 => 'Medium',
+		4 => 'Medium-dark',
+		5 => 'Dark',
+	);
 
 	/** @param list<string> $notes */
 	public function __construct(

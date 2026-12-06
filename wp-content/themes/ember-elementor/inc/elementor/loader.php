@@ -7,7 +7,16 @@
 
 defined( 'ABSPATH' ) || exit;
 
-add_action( 'elementor/elements/categories_registered', static fn( $m ) => $m->add_category( 'ember', array( 'title' => __( 'Ember & Crow', 'ember-elementor' ), 'icon' => 'eicon-cart' ) ) );
+add_action(
+	'elementor/elements/categories_registered',
+	static fn( $m ) => $m->add_category(
+		'ember',
+		array(
+			'title' => __( 'Ember & Crow', 'ember-elementor' ),
+			'icon'  => 'eicon-cart',
+		)
+	)
+);
 
 add_action(
 	'elementor/widgets/register',

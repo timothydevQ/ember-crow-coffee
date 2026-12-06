@@ -42,13 +42,40 @@ class Brew_Calculator extends Widget_Base {
 				'label'   => __( 'Default method', 'ember-elementor' ),
 				'type'    => Controls_Manager::SELECT,
 				'default' => 'pour_over',
-				'options' => array( 'pour_over' => 'Pour over', 'drip' => 'Drip', 'french_press' => 'French press', 'aeropress' => 'AeroPress', 'moka' => 'Moka pot', 'espresso' => 'Espresso' ),
+				'options' => array(
+					'pour_over'    => 'Pour over',
+					'drip'         => 'Drip',
+					'french_press' => 'French press',
+					'aeropress'    => 'AeroPress',
+					'moka'         => 'Moka pot',
+					'espresso'     => 'Espresso',
+				),
 			)
 		);
-		$this->add_control( 'heading', array( 'label' => __( 'Heading', 'ember-elementor' ), 'type' => Controls_Manager::TEXT, 'default' => __( 'Dial in your cup', 'ember-elementor' ) ) );
+		$this->add_control(
+			'heading',
+			array(
+				'label'   => __( 'Heading', 'ember-elementor' ),
+				'type'    => Controls_Manager::TEXT,
+				'default' => __( 'Dial in your cup', 'ember-elementor' ),
+			)
+		);
 		$this->end_controls_section();
-		$this->start_controls_section( 'style', array( 'label' => __( 'Box', 'ember-elementor' ), 'tab' => Controls_Manager::TAB_STYLE ) );
-		$this->add_control( 'bg', array( 'label' => __( 'Background', 'ember-elementor' ), 'type' => Controls_Manager::COLOR, 'selectors' => array( '{{WRAPPER}} .ec-brew' => 'background: {{VALUE}};' ) ) );
+		$this->start_controls_section(
+			'style',
+			array(
+				'label' => __( 'Box', 'ember-elementor' ),
+				'tab'   => Controls_Manager::TAB_STYLE,
+			)
+		);
+		$this->add_control(
+			'bg',
+			array(
+				'label'     => __( 'Background', 'ember-elementor' ),
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => array( '{{WRAPPER}} .ec-brew' => 'background: {{VALUE}};' ),
+			)
+		);
 		$this->end_controls_section();
 	}
 

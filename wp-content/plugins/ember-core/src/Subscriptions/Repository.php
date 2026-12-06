@@ -24,7 +24,14 @@ final class Repository {
 	public function create( array $data ): int {
 		global $wpdb;
 		$now = current_time( 'mysql', true );
-		$wpdb->insert( $this->t(), $data + array( 'status' => 'active', 'created_at' => $now, 'updated_at' => $now ) );
+		$wpdb->insert(
+			$this->t(),
+			$data + array(
+				'status'     => 'active',
+				'created_at' => $now,
+				'updated_at' => $now,
+			)
+		);
 		$id = (int) $wpdb->insert_id;
 		$this->log( $id, 'created', (int) ( $data['parent_order_id'] ?? 0 ), 'Every ' . $data['interval_weeks'] . ' week(s)' );
 		return $id;
@@ -83,7 +90,14 @@ final class Repository {
 		global $wpdb;
 		$wpdb->insert(
 			$wpdb->prefix . 'ec_sub_events',
-			array( 'subscription_id' => $id, 'event' => $event, 'order_id' => $order_id, 'detail' => mb_substr( $detail, 0, 255 ), 'actor' => $actor, 'created_at' => current_time( 'mysql', true ) )
+			array(
+				'subscription_id' => $id,
+				'event'           => $event,
+				'order_id'        => $order_id,
+				'detail'          => mb_substr( $detail, 0, 255 ),
+				'actor'           => $actor,
+				'created_at'      => current_time( 'mysql', true ),
+			)
 		);
 	}
 

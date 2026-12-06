@@ -12,12 +12,12 @@ if ( ! class_exists( 'WooCommerce' ) ) {
 	return;
 }
 
-function ember_coffee( ?WC_Product $for = null ): ?\Ember\Core\Catalog\CoffeeProfile {
-	if ( ! $for ) {
+function ember_coffee( ?WC_Product $target = null ): ?\Ember\Core\Catalog\CoffeeProfile {
+	if ( ! $target ) {
 		global $product;
-		$for = $product instanceof WC_Product ? $product : null;
+		$target = $product instanceof WC_Product ? $product : null;
 	}
-	return ( $for && class_exists( \Ember\Core\Catalog\CoffeeAdmin::class ) ) ? \Ember\Core\Catalog\CoffeeAdmin::profile( $for ) : null;
+	return ( $target && class_exists( \Ember\Core\Catalog\CoffeeAdmin::class ) ) ? \Ember\Core\Catalog\CoffeeAdmin::profile( $target ) : null;
 }
 
 /** "Ethiopia · Washed · 2,000 m" for coffees, the category name for everything else. */
@@ -160,7 +160,7 @@ add_filter(
 				'priority' => 5,
 				'callback' => static fn() => get_template_part( 'template-parts/coffee-details', null, array( 'coffee' => $c ) ),
 			);
-			$tabs['brew'] = array(
+			$tabs['brew']   = array(
 				'title'    => __( 'Brew guide', 'ember-elementor' ),
 				'priority' => 15,
 				'callback' => static function () use ( $c ): void {
@@ -181,7 +181,16 @@ add_filter(
 add_filter( 'woocommerce_product_description_heading', '__return_empty_string' );
 
 add_filter( 'woocommerce_product_related_products_heading', static fn() => __( 'You might also like', 'ember-elementor' ) );
-add_filter( 'woocommerce_output_related_products_args', static fn( array $a ) => array_merge( $a, array( 'posts_per_page' => 3, 'columns' => 3 ) ) );
+add_filter(
+	'woocommerce_output_related_products_args',
+	static fn( array $a ) => array_merge(
+		$a,
+		array(
+			'posts_per_page' => 3,
+			'columns'        => 3,
+		)
+	)
+);
 
 /**
  * Button selectors for Size / Grind instead of dropdowns. The native <select> stays
@@ -228,7 +237,11 @@ add_action(
 	'woocommerce_before_shop_loop',
 	static function (): void {
 		$links = array( array( __( 'All', 'ember-elementor' ), wc_get_page_permalink( 'shop' ), is_shop() ) );
-		foreach ( array( 'single-origin' => __( 'Single origin', 'ember-elementor' ), 'blends' => __( 'Blends & espresso', 'ember-elementor' ), 'gear' => __( 'Brew gear', 'ember-elementor' ) ) as $slug => $label ) {
+		foreach ( array(
+			'single-origin' => __( 'Single origin', 'ember-elementor' ),
+			'blends'        => __( 'Blends & espresso', 'ember-elementor' ),
+			'gear'          => __( 'Brew gear', 'ember-elementor' ),
+		) as $slug => $label ) {
 			$t = get_term_by( 'slug', $slug, 'product_cat' );
 			if ( $t ) {
 				$links[] = array( $label, get_term_link( $t ), is_product_category( $slug ) );

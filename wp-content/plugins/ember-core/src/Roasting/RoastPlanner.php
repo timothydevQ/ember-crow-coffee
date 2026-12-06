@@ -60,7 +60,12 @@ final class RoastPlanner {
 		foreach ( (array) $subs as $s ) {
 			$p = wc_get_product( (int) ( $s['variation_id'] ?: $s['product_id'] ) );
 			if ( $p ) {
-				$lines[] = array( 'coffee' => wc_get_product( (int) $s['product_id'] )->get_name(), 'bag_oz' => CoffeeAdmin::bag_oz( $p ), 'qty' => (int) $s['qty'], 'grind' => (string) $s['grind'] );
+				$lines[] = array(
+					'coffee' => wc_get_product( (int) $s['product_id'] )->get_name(),
+					'bag_oz' => CoffeeAdmin::bag_oz( $p ),
+					'qty'    => (int) $s['qty'],
+					'grind'  => (string) $s['grind'],
+				);
 			}
 		}
 		return $lines;
@@ -71,7 +76,10 @@ final class RoastPlanner {
 			return;
 		}
 		$next = $this->settings->roasts()->next_roast( $this->settings->now()->modify( '-1 day' ) )->format( 'Y-m-d' );
-		$date = isset( $_GET['date'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $_GET['date'] ) ? sanitize_text_field( wp_unslash( $_GET['date'] ) ) : $next; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$date = isset( $_GET['date'] ) ? sanitize_text_field( wp_unslash( $_GET['date'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only date filter.
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
+			$date = $next;
+		}
 		$plan = ( new RoastPlan() )->aggregate( $this->lines_for( $date ) );
 
 		echo '<div class="wrap"><h1>' . esc_html__( 'Roast Planner', 'ember-core' ) . '</h1>';

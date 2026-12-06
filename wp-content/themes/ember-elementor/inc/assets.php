@@ -11,7 +11,7 @@ function ember_asset( string $entry ): ?string {
 	static $manifest = null;
 	if ( null === $manifest ) {
 		$f        = EMBER_THEME_DIR . '/dist/manifest.json';
-		$manifest = is_readable( $f ) ? (array) json_decode( (string) file_get_contents( $f ), true ) : array();
+		$manifest = is_readable( $f ) ? (array) json_decode( (string) file_get_contents( $f ), true ) : array(); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local build manifest.
 	}
 	if ( isset( $manifest[ $entry ] ) ) {
 		return EMBER_THEME_URI . '/dist/' . $manifest[ $entry ];
@@ -29,7 +29,16 @@ add_action(
 		$js = ember_asset( 'js/main.js' );
 		if ( $js ) {
 			$cfg = (array) get_option( 'ember_core', array() );
-			wp_enqueue_script( 'ember-theme', $js, array(), null, array( 'in_footer' => true, 'strategy' => 'defer' ) ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
+			wp_enqueue_script(
+				'ember-theme',
+				$js,
+				array(),
+				null, // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- file name is content-hashed.
+				array(
+					'in_footer' => true,
+					'strategy'  => 'defer',
+				)
+			); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
 			wp_localize_script(
 				'ember-theme',
 				'EmberTheme',

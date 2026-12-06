@@ -15,7 +15,15 @@ $ember_discount = (int) ember_setting( 'subscription_discount', 10 );
 $ember_shop_url = wc_get_page_permalink( 'shop' );
 
 // The roast week, worked out from the first configured roast day and the order cutoff.
-$ember_days       = array( 1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday' );
+$ember_days       = array(
+	1 => 'Monday',
+	2 => 'Tuesday',
+	3 => 'Wednesday',
+	4 => 'Thursday',
+	5 => 'Friday',
+	6 => 'Saturday',
+	7 => 'Sunday',
+);
 $ember_roast_days = array_map( 'intval', (array) ember_setting( 'roast_days', array( 1, 4 ) ) );
 $ember_first      = $ember_roast_days[0] ?? 1;
 $ember_eve        = 1 === $ember_first ? 7 : $ember_first - 1;
@@ -48,7 +56,15 @@ $ember_cutoff     = gmdate( 'g a', gmmktime( (int) ember_setting( 'roast_cutoff_
 					</span>.
 				</p>
 			</div>
-			<?php $ember_tag = ember_site_image_tag( 'hero-roaster', array( 'sizes' => '(min-width: 900px) 52vw, 100vw', 'loading' => 'eager' ) ); ?>
+			<?php
+			$ember_tag = ember_site_image_tag(
+				'hero-roaster',
+				array(
+					'sizes'   => '(min-width: 900px) 52vw, 100vw',
+					'loading' => 'eager',
+				)
+			);
+			?>
 			<?php if ( $ember_tag ) : ?>
 				<figure class="ec-hero__media"><?php echo $ember_tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core-escaped. ?></figure>
 			<?php endif; ?>
@@ -67,7 +83,15 @@ $ember_cutoff     = gmdate( 'g a', gmmktime( (int) ember_setting( 'roast_cutoff_
 	</section>
 
 	<section class="ec-split" aria-labelledby="ec-process-title">
-		<?php $ember_tag = ember_site_image_tag( 'roastery-cooling', array( 'alt' => __( 'Freshly roasted beans being emptied from the cooling tray', 'ember-elementor' ), 'sizes' => '(min-width: 900px) 50vw, 100vw' ) ); ?>
+		<?php
+		$ember_tag = ember_site_image_tag(
+			'roastery-cooling',
+			array(
+				'alt'   => __( 'Freshly roasted beans being emptied from the cooling tray', 'ember-elementor' ),
+				'sizes' => '(min-width: 900px) 50vw, 100vw',
+			)
+		);
+		?>
 		<?php if ( $ember_tag ) : ?>
 			<figure class="ec-split__media"><?php echo $ember_tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core-escaped. ?></figure>
 		<?php endif; ?>
@@ -128,7 +152,15 @@ $ember_cutoff     = gmdate( 'g a', gmmktime( (int) ember_setting( 'roast_cutoff_
 				</ul>
 				<a class="ec-btn ec-btn--light" href="<?php echo esc_url( $ember_shop_url ); ?>"><?php esc_html_e( 'Choose your coffee', 'ember-elementor' ); ?></a>
 			</div>
-			<?php $ember_tag = ember_site_image_tag( 'kraft-bag', array( 'alt' => __( 'A kraft coffee bag held in two hands', 'ember-elementor' ), 'sizes' => '(min-width: 900px) 45vw, 100vw' ) ); ?>
+			<?php
+			$ember_tag = ember_site_image_tag(
+				'kraft-bag',
+				array(
+					'alt'   => __( 'A kraft coffee bag held in two hands', 'ember-elementor' ),
+					'sizes' => '(min-width: 900px) 45vw, 100vw',
+				)
+			);
+			?>
 			<?php if ( $ember_tag ) : ?>
 				<figure class="ec-subscribe__media"><?php echo $ember_tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core-escaped. ?></figure>
 			<?php endif; ?>
@@ -159,7 +191,15 @@ $ember_cutoff     = gmdate( 'g a', gmmktime( (int) ember_setting( 'roast_cutoff_
 				<?php echo do_shortcode( '[ember_brew_calculator]' ); ?>
 				<a class="ec-link" href="<?php echo esc_url( home_url( '/brew-guide/' ) ); ?>"><?php esc_html_e( 'Read the brew guide', 'ember-elementor' ); ?> &rarr;</a>
 			</div>
-			<?php $ember_tag = ember_site_image_tag( 'brew-chemex', array( 'alt' => __( 'Water poured from a kettle into a pour-over brewer', 'ember-elementor' ), 'sizes' => '(min-width: 900px) 40vw, 100vw' ) ); ?>
+			<?php
+			$ember_tag = ember_site_image_tag(
+				'brew-chemex',
+				array(
+					'alt'   => __( 'Water poured from a kettle into a pour-over brewer', 'ember-elementor' ),
+					'sizes' => '(min-width: 900px) 40vw, 100vw',
+				)
+			);
+			?>
 			<?php if ( $ember_tag ) : ?>
 				<figure class="ec-brew-band__media"><?php echo $ember_tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core-escaped. ?></figure>
 			<?php endif; ?>
@@ -167,7 +207,15 @@ $ember_cutoff     = gmdate( 'g a', gmmktime( (int) ember_setting( 'roast_cutoff_
 	</section>
 
 	<section class="ec-wholesale" aria-labelledby="ec-ws-title">
-		<?php $ember_tag = ember_site_image_tag( 'roaster-at-work', array( 'alt' => __( 'A roaster checking a batch at the drum', 'ember-elementor' ), 'sizes' => '(min-width: 900px) 50vw, 100vw' ) ); ?>
+		<?php
+		$ember_tag = ember_site_image_tag(
+			'roaster-at-work',
+			array(
+				'alt'   => __( 'A roaster checking a batch at the drum', 'ember-elementor' ),
+				'sizes' => '(min-width: 900px) 50vw, 100vw',
+			)
+		);
+		?>
 		<?php if ( $ember_tag ) : ?>
 			<figure class="ec-wholesale__media"><?php echo $ember_tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core-escaped. ?></figure>
 		<?php endif; ?>

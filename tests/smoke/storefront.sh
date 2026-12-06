@@ -13,6 +13,7 @@ for p in / /shop/ /product/colombia-huila/ /brew-guide/ /wholesale/ /cart/ /my-a
 done
 
 echo "Security"
+# shellcheck disable=SC2034  # read inside the eval strings passed to check()
 H="$(curl -sI "$BASE/")"
 check "nosniff"                 "grep -qi '^x-content-type-options: nosniff' <<<\"\$H\""
 check "xmlrpc blocked"          "[[ \$(code -X POST $BASE/xmlrpc.php) =~ ^(403|404|405)$ ]]"
@@ -20,6 +21,7 @@ check "users API hidden"        "[[ \$(code $BASE/wp-json/wp/v2/users) =~ ^(401|
 check "bad signed link → 410"   "[[ \$(code '$BASE/?ec_link=eyJzIjoxfQ.forged') == 410 ]]"
 
 echo "Product page"
+# shellcheck disable=SC2034  # read inside the eval strings passed to check()
 PDP="$(curl -s "$BASE/product/colombia-huila/")"
 check "tasting notes"           "grep -q 'ec-notes' <<<\"\$PDP\""
 check "roast meter"             "grep -q 'ec-meter' <<<\"\$PDP\""

@@ -36,16 +36,20 @@ final class RoastPlan {
 	public function aggregate( array $lines ): array {
 		$plan = array();
 		foreach ( $lines as $l ) {
-			$c = $l['coffee'];
-			$plan[ $c ] ??= array( 'bags' => 0, 'roasted_g' => 0.0, 'grinds' => array() );
-			$plan[ $c ]['bags']      += $l['qty'];
-			$plan[ $c ]['roasted_g'] += $l['qty'] * $l['bag_oz'] * self::GRAMS_PER_OZ;
-			$g                        = $l['grind'] ?: 'Whole bean';
+			$c                          = $l['coffee'];
+			$plan[ $c ]               ??= array(
+				'bags'      => 0,
+				'roasted_g' => 0.0,
+				'grinds'    => array(),
+			);
+			$plan[ $c ]['bags']        += $l['qty'];
+			$plan[ $c ]['roasted_g']   += $l['qty'] * $l['bag_oz'] * self::GRAMS_PER_OZ;
+			$g                          = $l['grind'] ?: 'Whole bean';
 			$plan[ $c ]['grinds'][ $g ] = ( $plan[ $c ]['grinds'][ $g ] ?? 0 ) + $l['qty'];
 		}
 		foreach ( $plan as $c => $p ) {
-			$roasted = $p['roasted_g'] * ( 1 + $this->buffer );
-			$green   = $roasted / ( 1 - $this->roast_loss );
+			$roasted    = $p['roasted_g'] * ( 1 + $this->buffer );
+			$green      = $roasted / ( 1 - $this->roast_loss );
 			$plan[ $c ] = array(
 				'bags'      => $p['bags'],
 				'roasted_g' => (int) ceil( $roasted ),

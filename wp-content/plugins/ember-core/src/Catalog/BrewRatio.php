@@ -22,7 +22,7 @@ final class BrewRatio {
 
 	private static function method( string $m ): array {
 		if ( ! isset( self::METHODS[ $m ] ) ) {
-			throw new \InvalidArgumentException( "Unknown method {$m}" );
+			throw new \InvalidArgumentException( "Unknown method {$m}" ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- pure domain class (no WordPress in unit tests); message is never rendered as HTML.
 		}
 		return self::METHODS[ $m ];
 	}
@@ -44,7 +44,11 @@ final class BrewRatio {
 	public static function to_json_config(): array {
 		$out = array();
 		foreach ( self::METHODS as $k => [ $label, $ratio, $dose ] ) {
-			$out[ $k ] = array( 'label' => $label, 'ratio' => $ratio, 'dose' => $dose );
+			$out[ $k ] = array(
+				'label' => $label,
+				'ratio' => $ratio,
+				'dose'  => $dose,
+			);
 		}
 		return $out;
 	}

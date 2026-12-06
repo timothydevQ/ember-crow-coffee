@@ -33,8 +33,22 @@ class Roast_Countdown extends Widget_Base {
 
 	protected function register_controls(): void {
 		$this->start_controls_section( 'content', array( 'label' => __( 'Text', 'ember-elementor' ) ) );
-		$this->add_control( 'eyebrow', array( 'label' => __( 'Eyebrow', 'ember-elementor' ), 'type' => Controls_Manager::TEXT, 'default' => __( 'Fresh from the roaster', 'ember-elementor' ) ) );
-		$this->add_control( 'fallback', array( 'label' => __( 'Fallback', 'ember-elementor' ), 'type' => Controls_Manager::TEXT, 'default' => __( 'We roast every Monday and Thursday.', 'ember-elementor' ) ) );
+		$this->add_control(
+			'eyebrow',
+			array(
+				'label'   => __( 'Eyebrow', 'ember-elementor' ),
+				'type'    => Controls_Manager::TEXT,
+				'default' => __( 'Fresh from the roaster', 'ember-elementor' ),
+			)
+		);
+		$this->add_control(
+			'fallback',
+			array(
+				'label'   => __( 'Fallback', 'ember-elementor' ),
+				'type'    => Controls_Manager::TEXT,
+				'default' => __( 'We roast every Monday and Thursday.', 'ember-elementor' ),
+			)
+		);
 		$this->end_controls_section();
 	}
 

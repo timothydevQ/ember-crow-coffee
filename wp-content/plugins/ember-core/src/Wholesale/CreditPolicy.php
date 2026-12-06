@@ -15,10 +15,26 @@ final class CreditPolicy {
 	public static function can_use_terms( bool $approved, float $credit_limit, float $outstanding, float $order_total, int $overdue_invoices ): array {
 		$available = round( max( 0.0, $credit_limit - $outstanding ), 2 );
 		return match ( true ) {
-			! $approved              => array( 'allowed' => false, 'reason' => 'Account not approved for terms', 'available' => 0.0 ),
-			$overdue_invoices > 0    => array( 'allowed' => false, 'reason' => 'An invoice is past due', 'available' => $available ),
-			$order_total > $available => array( 'allowed' => false, 'reason' => 'Order exceeds available credit', 'available' => $available ),
-			default                  => array( 'allowed' => true, 'reason' => '', 'available' => $available ),
+			! $approved              => array(
+				'allowed'   => false,
+				'reason'    => 'Account not approved for terms',
+				'available' => 0.0,
+			),
+			$overdue_invoices > 0    => array(
+				'allowed'   => false,
+				'reason'    => 'An invoice is past due',
+				'available' => $available,
+			),
+			$order_total > $available => array(
+				'allowed'   => false,
+				'reason'    => 'Order exceeds available credit',
+				'available' => $available,
+			),
+			default                  => array(
+				'allowed'   => true,
+				'reason'    => '',
+				'available' => $available,
+			),
 		};
 	}
 

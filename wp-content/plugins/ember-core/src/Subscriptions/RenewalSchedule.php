@@ -22,7 +22,7 @@ final class RenewalSchedule {
 
 	public function validate_interval( int $weeks ): int {
 		if ( ! in_array( $weeks, $this->allowed_weeks, true ) ) {
-			throw new \InvalidArgumentException( "Unsupported interval: {$weeks} weeks." );
+			throw new \InvalidArgumentException( "Unsupported interval: {$weeks} weeks." ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- pure domain class; message is never rendered as HTML.
 		}
 		return $weeks;
 	}

@@ -12,7 +12,7 @@ jobs:
       matrix:
         php: ["8.1", "8.3"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with: { php-version: "${{ matrix.php }}", tools: "composer:v2", coverage: none }
       - run: composer install --no-interaction --prefer-dist
@@ -23,23 +23,25 @@ jobs:
   frontend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - name: Countdown parity tests (JS ↔ PHP roast schedule)
         run: node --test tests/js/*.test.mjs
       - working-directory: wp-content/themes/ember-elementor
         run: npm ci && npm run build
-      - name: Bundle budget (JS ≤ 8 KB, CSS ≤ 20 KB)
+      # Gzipped, because that is what nginx and Cloudflare send. The theme CSS replaces
+      # WooCommerce's own stylesheets on most pages, so it is larger than a typical theme's.
+      - name: Bundle budget, gzipped (JS ≤ 4 KB, CSS ≤ 12 KB)
         working-directory: wp-content/themes/ember-elementor
         run: |
-          js=$(stat -c%s dist/js/*.js); css=$(stat -c%s dist/css/*.css); echo "js=$js css=$css"
-          [ "$js" -le 8192 ] && [ "$css" -le 20480 ]
+          js=$(gzip -9c dist/js/*.js | wc -c); css=$(gzip -9c dist/css/*.css | wc -c); echo "gzipped js=$js css=$css"
+          [ "$js" -le 4096 ] && [ "$css" -le 12288 ]
 
   infra:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: hashicorp/setup-terraform@v3
       - run: terraform -chdir=infra/cloudflare fmt -check -recursive
       - run: terraform -chdir=infra/cloudflare init -backend=false && terraform -chdir=infra/cloudflare validate
@@ -50,6 +52,7 @@ jobs:
       - name: nginx config parses (production site + shared rules)
         run: |
           docker run --rm -v "$PWD/infra/vps/nginx:/cfg:ro" nginx:1.27-alpine sh -c '
+            apk add --no-cache -q openssl &&
             mkdir -p /etc/nginx/snippets /etc/ssl/ember /var/cache/nginx/ember &&
             cp /cfg/wordpress-common.conf /cfg/fastcgi-cache.conf /etc/nginx/snippets/ &&
             cp /cfg/cloudflare-realip.conf /etc/nginx/conf.d/ &&
@@ -63,7 +66,7 @@ jobs:
     needs: [php, frontend]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with: { php-version: "8.3", tools: "composer:v2" }
       - run: cp .env.example .env && composer install --no-dev --no-interaction

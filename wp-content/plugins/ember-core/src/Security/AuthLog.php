@@ -45,7 +45,7 @@ final class AuthLog {
 
 	private static function write( string $event, string $user, string $via ): void {
 		$file = defined( 'EMBER_AUTH_LOG' ) ? (string) EMBER_AUTH_LOG : '';
-		if ( '' === $file || ! is_writable( dirname( $file ) ) ) {
+		if ( '' === $file || ! is_writable( dirname( $file ) ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- system log dir outside WP_Filesystem.
 			return;
 		}
 		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
